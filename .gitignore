@@ -1,0 +1,67 @@
+# Byte-compiled / optimized / compiled files
+__pycache__/
+*.pyc
+*.pyd
+*.pyo
+*.egg
+
+# Distribution / packaging
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+bin/
+lib/
+include/
+share/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.cache
+.pytest_cache/
+htmlcov/
+.nox/
+
+# Editors and IDEs
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.project
+.settings/
+.ds_store
+Thumbs.db
+ehthumbs.db
+ehthumbs_vista.db
+*.bak
+*.swp
+*~
+*.log
+*.sqlite3
+*.db.sqlite3
+
+# OS generated files
+.DS_Store
+.localized
+.Trashes
+Icon?
+._*
+
+# Miscellaneous
+*.egg-info/
+build/
+dist/
+*.mo
+*.pot
+*.po
+local_settings.py
+.env
+.flaskenv
+.ropeproject/
+
+*.sqlite
+.ruff_cache
+.venv
