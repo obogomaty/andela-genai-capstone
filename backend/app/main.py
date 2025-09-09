@@ -2,7 +2,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.logger import logger
+from app.logger import logger, configure_logger
+from app.config import get_settings
+
+
+settings = get_settings()
+configure_logger(settings)
 
 
 @asynccontextmanager
