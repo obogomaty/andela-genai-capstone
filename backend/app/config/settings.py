@@ -1,0 +1,35 @@
+from typing import Annotated
+from pydantic import Field, HttpUrl, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class AppSettings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # Environment
+    APP_NAME: Annotated[str, Field(default="dev")]
+    APP_VERSION: Annotated[str, Field(default="v0.0.0")]
+    APP_ENV: Annotated[str, Field(default="dev")]  # dev, staging, prod
+
+    DEBUG: Annotated[bool, Field(default=False)]
+
+    # Logging
+    LOG_LEVEL: Annotated[str, Field(default="INFO")]
+    LOG_FORMAT: Annotated[str, Field(default="text")]  # json or text
+
+    CORS_WHITELIST: Annotated[
+        set[str],
+        Field(default=["http://localhost:8501"]),
+    ]
+
+    DATABASE_URL: Annotated[str, Field(default="sqlite+aiosqlite:///../data/db.sqlite3")]
+
+    @field_validator("CORS_WHITELIST")
+    def validate_cors_whitelist(cls, v):
+        for origin in v:
+            try:
+                HttpUrl(origin)
+            except ValueError:
+                if origin != "*":
+                    raise ValueError(f"Invalid CORS origin: {origin}")
+        return v
