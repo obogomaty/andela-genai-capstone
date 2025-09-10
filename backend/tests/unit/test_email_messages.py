@@ -1,0 +1,23 @@
+# from unittest import mock
+import pytest
+from unittest.mock import patch, AsyncMock
+
+from app.services.email.messages import send_login_magic_link
+
+
+@pytest.mark.asyncio
+@patch("app.services.email.messages.get_email_provider")
+async def test_send_login_magic_link(mock_get_email_provider):
+    mock_provider = AsyncMock()
+    mock_provider.send_email.return_value = True
+    mock_get_email_provider.return_value = mock_provider
+
+    to = "test@local.host"
+    token = "ei43io34543ssfccZ"
+    result = await send_login_magic_link(to, token)
+
+    assert result
+    mock_provider.send_email.assert_called_once()
+    call_args = mock_provider.send_email.call_args[1]
+    assert call_args["to"] == [to]
+    assert token in call_args["body"]

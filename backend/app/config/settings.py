@@ -1,6 +1,9 @@
 from typing import Annotated
-from pydantic import Field, HttpUrl, field_validator
+
+from pydantic import Field, HttpUrl, StringConstraints, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from .constants import DEFAULT_EMAIL_PROVIDER
 
 
 class AppSettings(BaseSettings):
@@ -21,6 +24,16 @@ class AppSettings(BaseSettings):
         set[str],
         Field(default=["http://localhost:8501"]),
     ]
+
+    # Email Configuration
+    EMAIL_PROVIDER: Annotated[
+        str, StringConstraints(to_lower=True), Field(default=DEFAULT_EMAIL_PROVIDER)
+    ]
+    EMAIL_FROM_ADDRESS: Annotated[str, Field(default="noreply@yourdomain.com")]
+
+    MAILERSEND_BASE_URL: Annotated[str, Field(default="https://api.mailersend.com/v1")]
+    MAILERSEND_API_KEY: Annotated[str, Field(default="")]
+    MAILERSEND_FROM_EMAIL: Annotated[str, Field(default="noreply@yourdomain.com")]
 
     DATABASE_URL: Annotated[str, Field(default="sqlite+aiosqlite:///../data/db.sqlite3")]
 
