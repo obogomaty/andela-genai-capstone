@@ -1,11 +1,12 @@
 import sys
+from typing import Optional
 
 from loguru import logger
 
 from app.config import AppSettings, get_settings
 
 
-def configure_logger(settings: AppSettings = None):
+def configure_logger(settings: Optional[AppSettings] = None):
     """Configure loguru logger based on settings"""
     if settings is None:
         settings = get_settings()

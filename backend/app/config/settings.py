@@ -21,7 +21,7 @@ class AppSettings(BaseSettings):
     LOG_FORMAT: Annotated[str, Field(default="text")]  # json or text
 
     CORS_WHITELIST: Annotated[
-        set[str],
+        list[str],
         Field(default=["http://localhost:8501"]),
     ]
 
