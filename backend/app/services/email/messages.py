@@ -1,11 +1,11 @@
 from .factory import get_email_provider
 
 
-async def send_login_magic_link(email: str, token: str):
+async def send_login_magic_link(email: str, token: str, base_url: str):
     subject = "Login Magic Link"
     body = f"""
     Either click on the link or copy the token and paste it into the login form.
-    Link: http://localhost:8501/login?token={token}
+    Link: {base_url}/login?token={token}
     Token: {token}
     """
 

@@ -31,9 +31,3 @@ app = FastAPI(
 
 register_middlewares(app, settings)
 register_routes(app, settings)
-
-
-@app.get("/")
-def home():
-    logger.info("Home endpoint called")
-    return {"message": "Study Notes Q&A API"}

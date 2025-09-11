@@ -3,6 +3,7 @@ import jwt
 from datetime import datetime, timezone, timedelta
 from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import BackgroundTasks
 
 from app.models import User, AuthToken
 from app.repositories import UserRepository, AuthTokenRepository
@@ -17,7 +18,9 @@ class AuthService:
         self.users_repo = UserRepository(session)
         self.tokens_repo = AuthTokenRepository(session)
 
-    async def request_login(self, email: str, base_url: str) -> str:
+    async def request_login(
+        self, email: str, base_url: str, background_tasks: BackgroundTasks
+    ) -> str:
         user = await self.users_repo.get_by_email(email)
         if not user:
             user = await self.users_repo.create(User(email=email))
@@ -31,8 +34,7 @@ class AuthService:
         auth_token = AuthToken(user_id=str(user.id), token=token, expires_at=expires_at)
         await self.tokens_repo.create(auth_token)
 
-        # TODO: Do this in a background task
-        await messages.send_login_magic_link(email, token)
+        background_tasks.add_task(messages.send_login_magic_link, email, token, base_url)
         return token
 
     async def verify_token(self, token: str) -> Optional[str]:

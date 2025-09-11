@@ -1,6 +1,6 @@
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, BackgroundTasks
 from pydantic import BaseModel, EmailStr, Field
 
 from app.config.settings import AppSettings
@@ -28,11 +28,12 @@ class VerifyRequest(BaseModel):
 async def request_login(
     data: LoginRequest,
     request: Request,
+    background_tasks: BackgroundTasks,
     auth_service: AuthService = Depends(get_auth_service),
     settings: AppSettings = Depends(get_settings),
 ):
     base_url = f"{request.url.scheme}://{request.url.netloc}"
-    token = await auth_service.request_login(data.email, base_url)
+    token = await auth_service.request_login(data.email, base_url, background_tasks)
 
     if not token:
         raise HTTPException(status_code=500, detail="Failed to send login email")

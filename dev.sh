@@ -41,7 +41,7 @@ case "${1:-help}" in
 
     test-backend)
         echo -e "${YELLOW}📋 Testing backend...${NC}"
-        uv run pytest backend
+        uv run --directory backend pytest tests
         ;;
 
     test-backend-cov)
@@ -51,12 +51,12 @@ case "${1:-help}" in
 
     test-frontend)
         echo -e "${YELLOW}📋 Testing frontend...${NC}"
-        uv run --directory backend pytest
+        uv run --directory frontend pytest
         ;;
 
     test-frontend-cov)
         echo -e "${YELLOW}📊 Testing frontend with coverage reporting...${NC}"
-        uv run --directory backend pytest --cov
+        uv run --directory frontend pytest --cov
         ;;
 
     help|--help|-h)
