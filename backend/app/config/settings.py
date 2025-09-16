@@ -10,6 +10,8 @@ from .constants import (
     DEFAULT_JWT_ALGORITHM,
 )
 from .email import EmailSettings
+from .vectorstore import VectorStoreSettings
+from .embedding import EmbeddingSettings
 
 
 class AppSettings(BaseSettings):
@@ -34,6 +36,8 @@ class AppSettings(BaseSettings):
     ]
 
     email: Annotated[EmailSettings, Field(default_factory=EmailSettings)]
+    vectorstore: Annotated[VectorStoreSettings, Field(default_factory=VectorStoreSettings)]
+    embedding: Annotated[EmbeddingSettings, Field(default_factory=EmbeddingSettings)]
 
     DATABASE_URL: Annotated[str, Field(default="sqlite+aiosqlite:///../data/db.sqlite3")]
 

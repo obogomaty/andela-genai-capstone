@@ -1,0 +1,16 @@
+from enum import StrEnum
+
+
+class VectorStoreProvider(StrEnum):
+    CHROMA = "chroma"
+
+
+class ChromaMode(StrEnum):
+    CLOUD = "cloud"
+    IN_MEMORY = "in-memory"
+    PERSISTENT = "persistent"
+
+
+class EmbeddingProvider(StrEnum):
+    OLLAMA = "ollama"
+    GOOGLE = "google"

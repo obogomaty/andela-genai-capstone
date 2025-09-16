@@ -9,6 +9,7 @@ from app.api import register_routes
 from app.database import init_db, close_db
 from app.exceptions import register_exception_handlers
 from app.schemas import ErrorResponse
+from app.services import ai
 
 settings = get_settings()
 configure_logger(settings)
@@ -18,6 +19,7 @@ configure_logger(settings)
 async def lifespan(app: FastAPI):
     logger.info("Setting up database")
     await init_db()
+    ai.init_services(settings)
 
     yield
 
