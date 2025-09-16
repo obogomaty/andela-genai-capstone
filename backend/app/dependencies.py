@@ -8,6 +8,7 @@ from app.models import User
 from app.repositories import UserRepository
 from app.services import AuthService
 from app.database import get_session
+from app.services import CourseService
 
 
 def get_auth_service(
@@ -15,6 +16,12 @@ def get_auth_service(
     settings: AppSettings = Depends(get_settings),
 ) -> AuthService:
     return AuthService(db, settings)
+
+
+def get_course_service(
+    db: AsyncSession = Depends(get_session),
+) -> CourseService:
+    return CourseService(db)
 
 
 security = HTTPBearer()
