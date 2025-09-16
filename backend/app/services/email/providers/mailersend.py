@@ -132,4 +132,4 @@ class MailerSendEmailProvider(EmailProvider):
             return response
 
     def __repr__(self) -> str:
-        return f"MailerSendEmailProvider(api_key={"***"}, from_email={self.from_email}, base_url={self.base_url})"
+        return f"MailerSendEmailProvider(api_key={'***'}, from_email={self.from_email}, base_url={self.base_url})"
