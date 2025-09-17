@@ -2,7 +2,6 @@ import secrets
 import jwt
 from datetime import datetime, timezone, timedelta
 from typing import Optional
-from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import BackgroundTasks
 
 from app.models import User, AuthToken
@@ -12,11 +11,15 @@ from app.config import AppSettings
 
 
 class AuthService:
-    def __init__(self, session: AsyncSession, settings: AppSettings):
-        self.session = session
+    def __init__(
+        self,
+        settings: AppSettings,
+        user_repo: UserRepository,
+        auth_tokens_repo: AuthTokenRepository,
+    ):
         self.settings = settings
-        self.users_repo = UserRepository(session)
-        self.tokens_repo = AuthTokenRepository(session)
+        self.users_repo = user_repo
+        self.tokens_repo = auth_tokens_repo
 
     async def request_login(
         self, email: str, base_url: str, background_tasks: BackgroundTasks

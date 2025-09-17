@@ -1,14 +1,14 @@
 from typing import Optional, List
-from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import AppSettings
 from app.models.course import Course
 from app.repositories.courses import CourseRepository
 
 
 class CourseService:
-    def __init__(self, session: AsyncSession):
-        self.session = session
-        self.repo = CourseRepository(session)
+    def __init__(self, settings: AppSettings, course_repo: CourseRepository):
+        self.settings = settings
+        self.repo = course_repo
 
     async def get_courses(self, user_id: str, skip: int = 0, limit: int = 10) -> List[Course]:
         """Retrieve paginated courses for a user."""
