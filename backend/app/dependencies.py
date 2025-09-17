@@ -10,8 +10,9 @@ from app.repositories import (
     AuthTokenRepository,
     CourseRepository,
     DocumentRepository,
+    FlashcardRepository,
 )
-from app.services import AuthService, CourseService, DocumentService
+from app.services import AuthService, CourseService, DocumentService, FlashcardService
 from app.database import get_session
 
 
@@ -39,6 +40,12 @@ def get_document_repository(
     return DocumentRepository(db)
 
 
+def get_flashcard_repository(
+    db: AsyncSession = Depends(get_session),
+) -> FlashcardRepository:
+    return FlashcardRepository(db)
+
+
 def get_auth_service(
     user_repository: UserRepository = Depends(get_user_repository),
     auth_token_repository: AuthTokenRepository = Depends(get_auth_token_repository),
@@ -60,6 +67,14 @@ def get_document_service(
     settings: AppSettings = Depends(get_settings),
 ) -> DocumentService:
     return DocumentService(settings, course_repository, document_repository)
+
+
+def get_flashcard_service(
+    settings: AppSettings = Depends(get_settings),
+    flashcard_repo: FlashcardRepository = Depends(get_flashcard_repository),
+    course_repo: CourseRepository = Depends(get_course_repository),
+) -> FlashcardService:
+    return FlashcardService(settings, flashcard_repo, course_repo)
 
 
 security = HTTPBearer()
