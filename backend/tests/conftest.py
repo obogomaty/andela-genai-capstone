@@ -1,22 +1,25 @@
 import os
 import sys
+import tempfile
 from typing import AsyncGenerator
 
 from pathlib import Path
 
-# import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # Add the backend directory to Python path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+_temp_upload_dir = tempfile.mkdtemp(prefix="pytest_uploads_")
+
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///:memory:"
 os.environ["DEBUG"] = "False"
 os.environ["EMAIL_PROVIDER"] = "console"
 os.environ["JWT_SECRET_KEY"] = "c335c26eed3bbb2f5d602d02741619e01b339cdd6faae71842e05c42ca1f5038"
+os.environ["UPLOAD_DIR"] = _temp_upload_dir
 
-from app.database import init_db, close_db, get_session
+from app.database import init_db, close_db, get_session  # noqa E402
 
 pytest_plugins = ["fixtures.user"]
 

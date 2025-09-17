@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from pydantic import Field, HttpUrl, field_validator
+from pydantic import Field, HttpUrl, ByteSize, DirectoryPath, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .constants import (
@@ -40,6 +40,10 @@ class AppSettings(BaseSettings):
     embedding: Annotated[EmbeddingSettings, Field(default_factory=EmbeddingSettings)]
 
     DATABASE_URL: Annotated[str, Field(default="sqlite+aiosqlite:///../data/db.sqlite3")]
+
+    # Upload
+    UPLOAD_DIR: Annotated[DirectoryPath, Field(default="../data/uploads")]
+    UPLOAD_MAX_FILE_SIZE: Annotated[ByteSize, Field(default="5MiB")]
 
     # JWT Configuration
     JWT_SECRET_KEY: Annotated[

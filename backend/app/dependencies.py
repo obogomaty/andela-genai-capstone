@@ -5,10 +5,27 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.config import get_settings, AppSettings
 from app.models import User
-from app.repositories import UserRepository
-from app.services import AuthService
+from app.repositories import UserRepository, CourseRepository, DocumentRepository
+from app.services import AuthService, CourseService, DocumentService
 from app.database import get_session
-from app.services import CourseService
+
+
+def get_user_repository(
+    db: AsyncSession = Depends(get_session),
+) -> UserRepository:
+    return UserRepository(db)
+
+
+def get_course_repository(
+    db: AsyncSession = Depends(get_session),
+) -> CourseRepository:
+    return CourseRepository(db)
+
+
+def get_document_repository(
+    db: AsyncSession = Depends(get_session),
+) -> DocumentRepository:
+    return DocumentRepository(db)
 
 
 def get_auth_service(
@@ -22,6 +39,14 @@ def get_course_service(
     db: AsyncSession = Depends(get_session),
 ) -> CourseService:
     return CourseService(db)
+
+
+def get_document_service(
+    course_repository: CourseRepository = Depends(get_course_repository),
+    document_repository: DocumentRepository = Depends(get_document_repository),
+    settings: AppSettings = Depends(get_settings),
+) -> DocumentService:
+    return DocumentService(settings, course_repository, document_repository)
 
 
 security = HTTPBearer()

@@ -1,13 +1,14 @@
+from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from pydantic import BaseModel, Field
 
-
+from app.logger import logger
 from app.dependencies import get_current_user
 from app.models import User
-from app.dependencies import get_course_service
-from app.services import CourseService
+from app.dependencies import get_course_service, get_document_service
+from app.services import CourseService, DocumentService
 
 
 router = APIRouter(prefix="/courses", tags=["courses"])
@@ -25,6 +26,12 @@ class CourseResponse(BaseModel):
     educational_level: str
     description: Optional[str]
     user_id: str
+
+
+class DocumentResponse(BaseModel):
+    id: str
+    original_filename: str
+    created_at: datetime
 
 
 @router.get("", response_model=list[CourseResponse], summary="Get paginated courses")
@@ -92,3 +99,32 @@ async def delete_course(
     if not success:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
     return {"message": "Course deleted successfully"}
+
+
+@router.post("/{id}/upload", summary="Upload a study note", tags=["documents"])
+async def upload_study_note(
+    id: str,
+    current_user: User = Depends(get_current_user),
+    document_service: DocumentService = Depends(get_document_service),
+    file: UploadFile = File(...),
+):
+    """Upload a document to a course"""
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="No file provided")
+
+    return await document_service.upload_document(
+        course_id=id, user_id=str(current_user.id), file=file
+    )
+
+
+@router.get("/{id}/documents", tags=["documents"])
+async def get_course_documents(
+    id: str,
+    current_user: User = Depends(get_current_user),
+    document_service: DocumentService = Depends(get_document_service),
+):
+    """Get all documents for a course"""
+    logger.info(f"Getting documents for course {id}")
+    documents = await document_service.get_course_documents(id)
+
+    return [DocumentResponse.model_validate(doc.model_dump()) for doc in documents]
