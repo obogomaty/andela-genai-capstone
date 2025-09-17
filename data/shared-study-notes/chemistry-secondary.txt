@@ -1,0 +1,75 @@
+Study Notes on Atomic Energy Levels (Secondary Level)
+
+Introduction
+
+Atoms are the building blocks of matter. Inside every atom, negatively charged particles called electrons move around the positively charged nucleus.
+Electrons do not move anywhere randomly — instead, they occupy fixed regions of energy called atomic energy levels or electron shells.
+
+Understanding atomic energy levels is important because they explain:
+	•	Why atoms form chemical bonds,
+	•	Why elements give out different colors of light, and
+	•	Why each element has unique physical and chemical properties.
+
+
+What are Atomic Energy Levels?
+	•	Definition: Atomic energy levels are the fixed energy regions around the nucleus where electrons are most likely to be found.
+	•	Electrons cannot exist between these levels — only within the allowed shells.
+	•	They are sometimes called electron shells or orbitals.
+
+
+Arrangement of Energy Levels
+	•	Energy levels are numbered as n = 1, 2, 3, … where n is the principal quantum number.
+	•	The first level (n=1) is closest to the nucleus and has the lowest energy.
+	•	The higher the number (n=2, n=3, …), the farther the level is from the nucleus and the higher its energy.
+
+
+Sublevels and Orbitals
+
+Each energy level is divided into sublevels: s, p, d, f.
+	•	n = 1 → only 1s
+	•	n = 2 → 2s, 2p
+	•	n = 3 → 3s, 3p, 3d
+	•	n = 4 → 4s, 4p, 4d, 4f
+
+Each orbital can hold a maximum of 2 electrons.
+	•	s = 2 electrons
+	•	p = 6 electrons
+	•	d = 10 electrons
+	•	f = 14 electrons
+
+This arrangement explains why different elements have different numbers of electrons in each shell.
+
+
+Electron Transitions
+
+Electrons can move between energy levels:
+	1.	Absorption of energy → Electron jumps to a higher level (excited state).
+	2.	Emission of energy → Electron falls back to a lower level (ground state), releasing energy as light (photon).
+
+This is why heated metals glow or why neon lights shine in different colors.
+
+
+Atomic Spectra
+	•	Each element has unique energy levels.
+	•	When electrons jump and fall, they release specific colors of light.
+	•	This forms a pattern called an atomic spectrum, which acts like a fingerprint for each element.
+	•	Scientists use spectra to identify elements in stars and far-away galaxies.
+
+
+Energy Level Diagrams
+	•	Diagrams show the arrangement of levels (n=1, n=2, …).
+	•	The lowest line = ground state.
+	•	Higher lines = excited states.
+	•	Arrows between lines represent absorption or emission of energy.
+
+
+Importance of Atomic Energy Levels
+	1.	Explains chemical bonding → Why atoms share or transfer electrons.
+	2.	Explains light emission → Why elements glow in different colors.
+	3.	Foundation of quantum mechanics → Basis for modern physics and chemistry.
+	4.	Technological applications → Lasers, fluorescent lamps, X-rays, atomic clocks.
+
+
+Conclusion
+
+Atomic energy levels show that electrons occupy fixed positions around the nucleus. They explain the behavior of elements in chemical reactions, the unique light spectra of atoms, and many modern technologies. Mastering this topic is essential for deeper study in physics and chemistry.

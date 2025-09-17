@@ -1,4 +1,6 @@
 # Ignore everything in this directory
 *
-# Except for this file
+# Except for this file and the shared-study-notes directory
 !.gitignore
+!shared-study-notes/
+!shared-study-notes/**
