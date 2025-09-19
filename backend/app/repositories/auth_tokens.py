@@ -1,5 +1,3 @@
-from typing import Optional
-
 from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,7 +9,7 @@ class AuthTokenRepository(GenericRepository[AuthToken]):
     def __init__(self, session: AsyncSession):
         super().__init__(AuthToken, session)
 
-    async def get_by_token(self, token: str) -> Optional[AuthToken]:
+    async def get_by_token(self, token: str) -> AuthToken | None:
         statement = select(AuthToken).where(AuthToken.token == token)
         result = await self.session.execute(statement)
         return result.scalars().first()

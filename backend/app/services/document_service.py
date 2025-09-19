@@ -1,11 +1,14 @@
 import uuid
+from datetime import datetime
 from pathlib import Path
 from fastapi import UploadFile, HTTPException
 
 from app.logger import logger
 from app.models import Document
+from app.models.document import DocumentStatus
 from app.repositories import CourseRepository, DocumentRepository
 from app.config import AppSettings
+from app.utils import compute_file_hash
 
 
 class DocumentService:
@@ -55,13 +58,30 @@ class DocumentService:
 
         # Generate unique filename
         file_extension = Path(file.filename).suffix
-        unique_filename = f"{uuid.uuid4()}{file_extension}"
+        timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+        unique_filename = f"{timestamp}-{uuid.uuid4()}{file_extension}"
         file_path = self.upload_dir / unique_filename
 
         # Check if course is for the user
         course = await self.course_repo.get_by_id_and_user(course_id, user_id)
         if course is None:
             raise HTTPException(status_code=404, detail="Course not found")
+
+        file_hash = compute_file_hash(file)
+        await file.seek(0)
+
+        logger.debug(f"Computed hash for file {file.filename} {file_hash}")
+        # Check if document already exists
+        existing_document = await self.document_repo.get_by_course_id_and_file_hash(
+            course_id, file_hash
+        )
+        if existing_document is not None:
+            raise HTTPException(status_code=409, detail="Document already exists")
+
+        # Find matching document with same name
+        existing_document = await self.document_repo.get_by_course_id_and_original_filename(
+            course_id, file.filename
+        )
 
         # Save file to disk
         try:
@@ -71,6 +91,20 @@ class DocumentService:
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"Failed to save file: {str(e)}")
 
+        if existing_document:
+            logger.info(f"Updating existing document {existing_document.id}")
+            existing_document.filename = unique_filename
+            existing_document.file_size = len(content)
+            existing_document.file_hash = file_hash
+            existing_document.content_type = file.content_type
+            existing_document.status = DocumentStatus.PENDING
+
+            return await self.document_repo.update(
+                existing_document.id,
+                existing_document.model_dump(exclude=["id", "updated_at"]),
+            )
+
+        logger.info(f"Creating a new document {file.filename}")
         # Create document record
         document = Document(
             course_id=course_id,
@@ -78,6 +112,7 @@ class DocumentService:
             filename=unique_filename,
             original_filename=file.filename,
             file_size=len(content),
+            file_hash=file_hash,
             content_type=file.content_type,
         )
 

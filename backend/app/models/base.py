@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-from typing import Optional
 
 from sqlmodel import SQLModel, Field
 
@@ -11,7 +10,7 @@ def updated_at_field_factory():
 
 
 class BaseModel(SQLModel):
-    id: Optional[str] = Field(
+    id: str = Field(
         default_factory=lambda: str(uuid.uuid4()),
         primary_key=True,
         index=True,
@@ -19,4 +18,4 @@ class BaseModel(SQLModel):
         max_length=36,
     )
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: Optional[datetime] = updated_at_field_factory()
+    updated_at: datetime | None = updated_at_field_factory()

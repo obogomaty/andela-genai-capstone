@@ -1,24 +1,49 @@
-from fastapi import APIRouter, Depends
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, BackgroundTasks
 from fastapi.responses import JSONResponse
 
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, get_document_repository
 from app.models.user import User
-from app.tasks.document_processor import enqueue_document_processing, DocumentProcessRequest
+from app.services.ai.indexing import DocumentProcessRequest
+from app.tasks import document_processor
+from app.repositories import DocumentRepository
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
 
 @router.post("/{id}/process")
-async def process_document(id: str, current_user: User = Depends(get_current_user)):
+async def process_document(
+    id: str,
+    background_tasks: BackgroundTasks,
+    document_repo: Annotated[DocumentRepository, Depends(get_document_repository)],
+    current_user: Annotated[User, Depends(get_current_user)],
+):
     # Get document, validate it is for the user, check if it needs processing
 
-    status = 202
-    can_process = True
-    if can_process:
-        req = DocumentProcessRequest(doc_id=id, course_id="1", user_id=current_user.id)
-        enqueue_document_processing(req)
+    doc = await document_repo.get(id=id)
+
+    if doc is None:
+        return JSONResponse(
+            status_code=404,
+            content={"message": "Document not found"},
+        )
+
+    if doc.user_id != current_user.id:
+        return JSONResponse(
+            status_code=403,
+            content={"message": "Document not owned by user"},
+        )
+
+    status = 200
+    message = "Document already processed or is being processed"
+    if doc.is_processable():
+        status = 202
+        message = "Document queued for processing"
+        req = DocumentProcessRequest(doc_id=id, course_id=doc.course_id, user_id=current_user.id)
+        background_tasks.add_task(document_processor.process_document, req, document_repo)
 
     return JSONResponse(
         status_code=status,
-        content={"message": "Document processing queued"},
+        content={"message": message, "status": doc.status},
     )

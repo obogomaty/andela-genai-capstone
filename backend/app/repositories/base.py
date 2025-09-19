@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar, Optional, Type, Sequence
+from typing import Generic, TypeVar, Type, Sequence, override
 
 from sqlmodel import SQLModel, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,11 +13,11 @@ class Repository(ABC, Generic[T]):
         pass
 
     @abstractmethod
-    async def get(self, id: str) -> Optional[T]:
+    async def get(self, id: str) -> T | None:
         pass
 
     @abstractmethod
-    async def update(self, id: str, updates: dict) -> Optional[T]:
+    async def update(self, id: str, updates: dict[str, any]) -> T | None:
         pass
 
     @abstractmethod
@@ -34,18 +34,21 @@ class GenericRepository(Repository[T]):
         self.model = model
         self.session = session
 
+    @override
     async def create(self, record: T) -> T:
         self.session.add(record)
         await self.session.commit()
         await self.session.refresh(record)
         return record
 
-    async def get(self, id: str) -> Optional[T]:
+    @override
+    async def get(self, id: str) -> T | None:
         statement = select(self.model).where(self.model.id == id)
         result = await self.session.execute(statement)
         return result.scalar_one_or_none()
 
-    async def update(self, id: str, updates: dict) -> Optional[T]:
+    @override
+    async def update(self, id: str, updates: dict[str, any]) -> T | None:
         record = await self.get(id)
         if record:
             for key, value in updates.items():
@@ -56,6 +59,7 @@ class GenericRepository(Repository[T]):
             return record
         return None
 
+    @override
     async def delete(self, id: str) -> bool:
         record = await self.get(id)
         if record:
@@ -64,6 +68,7 @@ class GenericRepository(Repository[T]):
             return True
         return False
 
+    @override
     async def list(self, skip: int = 0, limit: int = 100) -> Sequence[T]:
         statement = select(self.model).offset(skip).limit(limit)
         result = await self.session.execute(statement)

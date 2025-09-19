@@ -1,10 +1,10 @@
-from typing import Optional
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, BackgroundTasks
 from pydantic import BaseModel, EmailStr, Field
 
-from app.config.settings import AppSettings
-from app.dependencies import get_auth_service, get_settings
+from app.config import AppSettings, get_settings
+from app.dependencies import get_auth_service
 from app.services import AuthService
 
 
@@ -17,7 +17,7 @@ class LoginRequest(BaseModel):
 
 class LoginResponse(BaseModel):
     message: str
-    token: Optional[str] = Field(None, description="The token when the app is in demo mode")
+    token: str | None = Field(None, description="The token when the app is in demo mode")
 
 
 class VerifyRequest(BaseModel):
@@ -27,10 +27,10 @@ class VerifyRequest(BaseModel):
 @router.post("/login", summary="Request a login link", response_model=LoginResponse)
 async def request_login(
     data: LoginRequest,
+    auth_service: Annotated[AuthService, Depends(get_auth_service)],
+    settings: Annotated[AppSettings, Depends(get_settings)],
     request: Request,
     background_tasks: BackgroundTasks,
-    auth_service: AuthService = Depends(get_auth_service),
-    settings: AppSettings = Depends(get_settings),
 ):
     base_url = f"{request.url.scheme}://{request.url.netloc}"
     token = await auth_service.request_login(data.email, base_url, background_tasks)
@@ -45,7 +45,9 @@ async def request_login(
 
 
 @router.post("/verify")
-async def verify_token(data: VerifyRequest, auth_service: AuthService = Depends(get_auth_service)):
+async def verify_token(
+    data: VerifyRequest, auth_service: Annotated[AuthService, Depends(get_auth_service)]
+):
     jwt_token = await auth_service.verify_token(data.token)
 
     if not jwt_token:

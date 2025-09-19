@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from pydantic import BaseModel, Field
@@ -10,21 +10,20 @@ from app.models import User
 from app.dependencies import get_course_service, get_document_service
 from app.services import CourseService, DocumentService
 
-
 router = APIRouter(prefix="/courses", tags=["courses"])
 
 
 class CourseCreateRequest(BaseModel):
     name: str = Field(..., max_length=100)
     educational_level: str = Field(..., max_length=100)
-    description: Optional[str] = Field(None, max_length=255)
+    description: str | None = Field(None, max_length=255)
 
 
 class CourseResponse(BaseModel):
     id: str
     name: str
     educational_level: str
-    description: Optional[str]
+    description: str | None
     user_id: str
 
 
@@ -36,10 +35,10 @@ class DocumentResponse(BaseModel):
 
 @router.get("", response_model=list[CourseResponse], summary="Get paginated courses")
 async def get_courses(
+    current_user: Annotated[User, Depends(get_current_user)],
+    course_service: Annotated[CourseService, Depends(get_course_service)],
     skip: int = 0,
     limit: int = 10,
-    current_user: User = Depends(get_current_user),
-    course_service: CourseService = Depends(get_course_service),
 ):
     return await course_service.get_courses(current_user.id, skip=skip, limit=limit)
 
@@ -47,8 +46,8 @@ async def get_courses(
 @router.post("", response_model=CourseResponse, summary="Create a new course")
 async def create_course(
     course_data: CourseCreateRequest,
-    current_user: User = Depends(get_current_user),
-    course_service: CourseService = Depends(get_course_service),
+    current_user: Annotated[User, Depends(get_current_user)],
+    course_service: Annotated[CourseService, Depends(get_course_service)],
 ):
     try:
         created_course = await course_service.create_course(
@@ -69,8 +68,8 @@ async def create_course(
 async def update_course(
     id: str,
     course_data: CourseCreateRequest,
-    current_user: User = Depends(get_current_user),
-    course_service: CourseService = Depends(get_course_service),
+    current_user: Annotated[User, Depends(get_current_user)],
+    course_service: Annotated[CourseService, Depends(get_course_service)],
 ):
     try:
         updated_course = await course_service.update_course(
@@ -92,8 +91,8 @@ async def update_course(
 @router.delete("/{id}", summary="Delete a course")
 async def delete_course(
     id: str,
-    current_user: User = Depends(get_current_user),
-    course_service: CourseService = Depends(get_course_service),
+    current_user: Annotated[User, Depends(get_current_user)],
+    course_service: Annotated[CourseService, Depends(get_course_service)],
 ):
     success = await course_service.delete_course(course_id=id, user_id=current_user.id)
     if not success:
@@ -104,9 +103,9 @@ async def delete_course(
 @router.post("/{id}/upload", summary="Upload a study note", tags=["documents"])
 async def upload_study_note(
     id: str,
-    current_user: User = Depends(get_current_user),
-    document_service: DocumentService = Depends(get_document_service),
-    file: UploadFile = File(...),
+    current_user: Annotated[User, Depends(get_current_user)],
+    document_service: Annotated[DocumentService, Depends(get_document_service)],
+    file: Annotated[UploadFile, File(...)],
 ):
     """Upload a document to a course"""
     if not file.filename:
@@ -120,8 +119,8 @@ async def upload_study_note(
 @router.get("/{id}/documents", tags=["documents"])
 async def get_course_documents(
     id: str,
-    current_user: User = Depends(get_current_user),
-    document_service: DocumentService = Depends(get_document_service),
+    current_user: Annotated[User, Depends(get_current_user)],
+    document_service: Annotated[DocumentService, Depends(get_document_service)],
 ):
     """Get all documents for a course"""
     logger.info(f"Getting documents for course {id}")

@@ -1,4 +1,3 @@
-from typing import Optional
 from datetime import datetime
 
 from pydantic import ConfigDict
@@ -17,8 +16,8 @@ class User(BaseModel, table=True):
     )
 
     email: str = Field(unique=True, index=True)
-    name: Optional[str] = Field(default=None, max_length=50)
-    educational_level: Optional[str] = Field(default=None, max_length=100)
+    name: str | None = Field(default=None, max_length=50)
+    educational_level: str | None = Field(default=None, max_length=100)
     is_active: bool = Field(default=True)
     is_verified: bool = Field(default=False)
-    last_login: Optional[datetime] = Field(default=None)
+    last_login: datetime | None = Field(default=None)
