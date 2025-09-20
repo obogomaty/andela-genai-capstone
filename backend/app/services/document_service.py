@@ -1,7 +1,8 @@
 import uuid
 from datetime import datetime
 from pathlib import Path
-from fastapi import UploadFile, HTTPException
+from fastapi import UploadFile, HTTPException, BackgroundTasks
+import aiofiles
 
 from app.logger import logger
 from app.models import Document
@@ -9,6 +10,7 @@ from app.models.document import DocumentStatus
 from app.repositories import CourseRepository, DocumentRepository
 from app.config import AppSettings
 from app.utils import compute_file_hash
+from app import tasks
 
 
 class DocumentService:
@@ -25,7 +27,6 @@ class DocumentService:
 
     def _validate_file(self, file: UploadFile) -> None:
         """Validate uploaded file"""
-
         logger.debug(f"Validating file {file.filename} of size {file.size} bytes")
         max_size = self.settings.UPLOAD_MAX_FILE_SIZE
         if file.size and file.size > max_size:
@@ -37,7 +38,6 @@ class DocumentService:
                 detail=f"File too large. Maximum size is {max_size.human_readable(False)}",
             )
 
-        # Check file type
         allowed_types = {
             "application/pdf",
             "text/plain",
@@ -52,71 +52,131 @@ class DocumentService:
                 status_code=400, detail="Invalid file type. Allowed: PDF, TXT, DOC, DOCX, MD"
             )
 
-    async def upload_document(self, course_id: str, user_id: str, file: UploadFile) -> Document:
+    def _generate_unique_filename(self, original_filename: str) -> str:
+        """Generate unique filename with timestamp and UUID"""
+        file_extension = Path(original_filename).suffix
+        timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+        return f"{timestamp}-{uuid.uuid4()}{file_extension}"
+
+    async def _save_file_to_disk(self, file: UploadFile, file_path: Path) -> bytes:
+        """Save uploaded file to disk and return content"""
+        try:
+            content = await file.read()
+            async with aiofiles.open(file_path, "wb") as f:
+                await f.write(content)
+            return content
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Failed to save file: {str(e)}")
+
+    def _queue_task(self, document: Document, background_tasks: BackgroundTasks) -> None:
+        """Queue document processing task"""
+        task_input = tasks.build_process_document_request(document)
+        background_tasks.add_task(tasks.process_document, task_input, self.document_repo)
+
+    async def _update_existing_document(
+        self,
+        document: Document,
+        unique_filename: str,
+        content: bytes,
+        file_hash: str,
+        content_type: str,
+        background_tasks: BackgroundTasks,
+    ) -> Document:
+        """Update existing document with new file data"""
+        logger.info(f"Updating existing document {document.id}")
+        document.filename = unique_filename
+        document.file_size = len(content)
+        document.file_hash = file_hash
+        document.content_type = content_type
+        document.status = DocumentStatus.PENDING
+
+        await self.document_repo.update(
+            document.id,
+            document.model_dump(exclude=["id", "updated_at"]),
+        )
+
+        self._queue_task(document, background_tasks)
+        return document
+
+    async def _create_new_document(
+        self,
+        course_id: str,
+        user_id: str,
+        unique_filename: str,
+        original_filename: str,
+        content: bytes,
+        file_hash: str,
+        content_type: str,
+        background_tasks: BackgroundTasks,
+    ) -> Document:
+        """Create new document"""
+        logger.info(f"Creating a new document {original_filename}")
+        document = Document(
+            course_id=course_id,
+            user_id=user_id,
+            filename=unique_filename,
+            original_filename=original_filename,
+            file_size=len(content),
+            file_hash=file_hash,
+            content_type=content_type,
+        )
+
+        await self.document_repo.create(document)
+        self._queue_task(document, background_tasks)
+        return document
+
+    async def upload_document(
+        self, course_id: str, user_id: str, file: UploadFile, background_tasks: BackgroundTasks
+    ) -> Document:
         """Upload and save document"""
         self._validate_file(file)
 
-        # Generate unique filename
-        file_extension = Path(file.filename).suffix
-        timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
-        unique_filename = f"{timestamp}-{uuid.uuid4()}{file_extension}"
-        file_path = self.upload_dir / unique_filename
-
-        # Check if course is for the user
+        # Verify course ownership
         course = await self.course_repo.get_by_id_and_user(course_id, user_id)
         if course is None:
             raise HTTPException(status_code=404, detail="Course not found")
+
+        unique_filename = self._generate_unique_filename(file.filename)
+        file_path = self.upload_dir / unique_filename
 
         file_hash = compute_file_hash(file)
         await file.seek(0)
 
         logger.debug(f"Computed hash for file {file.filename} {file_hash}")
-        # Check if document already exists
-        existing_document = await self.document_repo.get_by_course_id_and_file_hash(
+
+        # Check for duplicate by hash
+        existing_by_hash = await self.document_repo.get_by_course_id_and_file_hash(
             course_id, file_hash
         )
-        if existing_document is not None:
+        if existing_by_hash is not None:
             raise HTTPException(status_code=409, detail="Document already exists")
 
-        # Find matching document with same name
-        existing_document = await self.document_repo.get_by_course_id_and_original_filename(
+        content = await self._save_file_to_disk(file, file_path)
+
+        existing_by_name = await self.document_repo.get_by_course_id_and_original_filename(
             course_id, file.filename
         )
 
-        # Save file to disk
-        try:
-            content = await file.read()
-            with open(file_path, "wb") as f:
-                f.write(content)
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Failed to save file: {str(e)}")
-
-        if existing_document:
-            logger.info(f"Updating existing document {existing_document.id}")
-            existing_document.filename = unique_filename
-            existing_document.file_size = len(content)
-            existing_document.file_hash = file_hash
-            existing_document.content_type = file.content_type
-            existing_document.status = DocumentStatus.PENDING
-
-            return await self.document_repo.update(
-                existing_document.id,
-                existing_document.model_dump(exclude=["id", "updated_at"]),
+        if existing_by_name:
+            return await self._update_existing_document(
+                existing_by_name,
+                unique_filename,
+                content,
+                file_hash,
+                file.content_type,
+                background_tasks,
             )
 
-        logger.info(f"Creating a new document {file.filename}")
-        # Create document record
-        document = Document(
-            course_id=course_id,
-            user_id=user_id,
-            filename=unique_filename,
-            original_filename=file.filename,
-            file_size=len(content),
-            file_hash=file_hash,
-            content_type=file.content_type,
+        return await self._create_new_document(
+            course_id,
+            user_id,
+            unique_filename,
+            file.filename,
+            content,
+            file_hash,
+            file.content_type,
+            background_tasks,
         )
-
-        return await self.document_repo.create(document)
 
     async def get_course_documents(self, course_id: str) -> list[Document]:
         """Get all documents for a course"""

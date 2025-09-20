@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from pydantic import Field, StringConstraints, model_validator
+from pydantic import Field, SecretStr, StringConstraints, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .constants import (
@@ -21,7 +21,7 @@ class EmailSettings(BaseSettings):
     ]
 
     MAILERSEND_BASE_URL: Annotated[str, Field(default="https://api.mailersend.com/v1")]
-    MAILERSEND_API_KEY: Annotated[str, Field(default="")]
+    MAILERSEND_API_KEY: Annotated[SecretStr, Field(default="")]
     MAILERSEND_FROM_EMAIL: Annotated[str, Field(default="noreply@yourdomain.com")]
 
     @model_validator(mode="after")

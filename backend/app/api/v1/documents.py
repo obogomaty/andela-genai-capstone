@@ -5,22 +5,25 @@ from fastapi.responses import JSONResponse
 
 from app.dependencies import get_current_user, get_document_repository
 from app.models.user import User
-from app.services.ai.indexing import DocumentProcessRequest
+from app.services.ai.indexing import DocumentProcessInput
 from app.tasks import document_processor
 from app.repositories import DocumentRepository
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
 
-@router.post("/{id}/process")
+@router.post(
+    "/{id}/process",
+    deprecated=True,
+    summary="Index document into the vector store",
+    description="This will be deprecated in the future as document processing happens on upload",
+)
 async def process_document(
     id: str,
     background_tasks: BackgroundTasks,
     document_repo: Annotated[DocumentRepository, Depends(get_document_repository)],
     current_user: Annotated[User, Depends(get_current_user)],
 ):
-    # Get document, validate it is for the user, check if it needs processing
-
     doc = await document_repo.get(id=id)
 
     if doc is None:
@@ -40,7 +43,7 @@ async def process_document(
     if doc.is_processable():
         status = 202
         message = "Document queued for processing"
-        req = DocumentProcessRequest(doc_id=id, course_id=doc.course_id, user_id=current_user.id)
+        req = DocumentProcessInput(doc_id=id, course_id=doc.course_id, user_id=current_user.id)
         background_tasks.add_task(document_processor.process_document, req, document_repo)
 
     return JSONResponse(

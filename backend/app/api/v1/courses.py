@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, BackgroundTasks
 from pydantic import BaseModel, Field
 
 from app.logger import logger
@@ -106,13 +106,14 @@ async def upload_study_note(
     current_user: Annotated[User, Depends(get_current_user)],
     document_service: Annotated[DocumentService, Depends(get_document_service)],
     file: Annotated[UploadFile, File(...)],
+    background_tasks: BackgroundTasks,
 ):
     """Upload a document to a course"""
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file provided")
 
     return await document_service.upload_document(
-        course_id=id, user_id=str(current_user.id), file=file
+        course_id=id, user_id=str(current_user.id), file=file, background_tasks=background_tasks
     )
 
 

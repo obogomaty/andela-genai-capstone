@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from pydantic import Field, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.enums import VectorStoreProvider, ChromaMode
@@ -17,7 +17,7 @@ class VectorStoreSettings(BaseSettings):
     COLLECTION_NAME: Annotated[str, Field(alias="VECTOR_COLLECTION_NAME", default="study-notes")]
 
     CHROMA_MODE: Annotated[ChromaMode, Field(default=ChromaMode.IN_MEMORY)]
-    CHROMA_API_KEY: Annotated[str, Field(default="")]
+    CHROMA_API_KEY: Annotated[SecretStr, Field(default="")]
     CHROMA_TENANT: Annotated[str, Field(default="")]
     CHROMA_DATABASE: Annotated[str, Field(default="")]
     CHROMA_PERSISTENT_DIR: Annotated[str, Field(default="")]

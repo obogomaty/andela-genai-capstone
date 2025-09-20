@@ -25,14 +25,14 @@ LOADER_MAPPING: dict[str, type[BaseLoader]] = {
 
 
 @dataclass
-class DocumentProcessRequest:
+class DocumentProcessInput:
     doc_id: str
     user_id: str
     course_id: str
 
 
 async def index_document(
-    settings: AppSettings, req: DocumentProcessRequest, repo: DocumentRepository
+    settings: AppSettings, req: DocumentProcessInput, repo: DocumentRepository
 ) -> None:
     """Indexes a document into a vector store."""
     sts = settings.embedding
@@ -132,7 +132,7 @@ def _get_loader(file_path: Path) -> BaseLoader | None:
     return loader_cls(file_path)
 
 
-def _update_metadata(req: DocumentProcessRequest, source: str, docs: list[Document]) -> None:
+def _update_metadata(req: DocumentProcessInput, source: str, docs: list[Document]) -> None:
     """Updates metadata to a document."""
     for doc in docs:
         logger.debug("Processing document: {}", doc.metadata["source"])

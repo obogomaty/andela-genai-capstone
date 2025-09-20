@@ -1,6 +1,14 @@
 from typing import Annotated
 
-from pydantic import Field, HttpUrl, ByteSize, DirectoryPath, field_validator
+from pydantic import (
+    Field,
+    HttpUrl,
+    ByteSize,
+    DirectoryPath,
+    field_validator,
+    ValidationInfo,
+    StringConstraints,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .constants import (
@@ -20,7 +28,9 @@ class AppSettings(BaseSettings):
     # Environment
     APP_NAME: Annotated[str, Field(default="dev")]
     APP_VERSION: Annotated[str, Field(default="v0.0.0")]
-    APP_ENV: Annotated[str, Field(default="dev")]  # dev, staging, prod
+    APP_ENV: Annotated[
+        str, StringConstraints(to_lower=True), Field(default="dev")
+    ]  # dev, staging, prod
     API_PREFIX: Annotated[str, Field(alias="APP_API_PREFIX", default="")]
     DEMO_MODE: Annotated[bool, Field(alias="APP_DEMO_MODE", default=False)]
 
@@ -55,15 +65,18 @@ class AppSettings(BaseSettings):
     LOGIN_TOKEN_EXPIRY_SECONDS: Annotated[int, Field(default=DEFAULT_LOGIN_TOKEN_EXPIRY_SECONDS)]
 
     @field_validator("JWT_SECRET_KEY")
-    def validate_jwt_secret(cls, v):
+    def validate_jwt_secret(cls, v: str, info: ValidationInfo):
         if v == DEFAULT_JWT_SECRET:
+            if info.data["APP_ENV"] in ["prod", "production"]:
+                raise ValueError("JWT_SECRET_KEY must be changed from default in production!")
+
             import warnings
 
             warnings.warn("Using default JWT secret key! Change this in production!")
         return v
 
     @field_validator("CORS_WHITELIST")
-    def validate_cors_whitelist(cls, v):
+    def validate_cors_whitelist(cls, v: list[str]):
         for origin in v:
             try:
                 HttpUrl(origin)
