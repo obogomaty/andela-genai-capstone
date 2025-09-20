@@ -62,7 +62,7 @@ async def index_document(
         docs = loader.load()
 
         if sts.MAX_INDEX_PAGES > 0:
-            docs = docs[: max(len(docs), sts.MAX_INDEX_PAGES)]
+            docs = docs[: min(len(docs), sts.MAX_INDEX_PAGES)]
 
         _update_metadata(req, doc.original_filename, docs)
 
