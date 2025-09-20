@@ -21,16 +21,17 @@ An AI-powered study notes and Q&A system built with FastAPI backend and Streamli
 
 1. Run `./dev.sh setup` to set up the development environment
 
-2. Edit the .env files in both the backend and frontend directories as needed
+2. Edit the `.env` files in both the backend and frontend directories as needed
 
 3. Running the apps
-  - Backend `./dev.sh run-backend`
-  - Frontend `./dev.sh run-frontend`
+
+- Backend `./dev.sh run-backend`
+- Frontend `./dev.sh run-frontend` (in a separate terminal)
 
 ## URLs
 
 - Backend: http://localhost:8000
-- Backend (OpenAPI Docs): http://localhost:8000/docs
+- Backend: (OpenAPI Docs): http://localhost:8000/docs
 - Frontend: http://localhost:8501
 
 ### Available Commands
@@ -48,30 +49,38 @@ Use the `dev.sh` script for easy development:
 ./dev.sh help              # Show this help message (default)
 ```
 
-
-## 🏗️ Project Structure
-
-```
-study-notes-ai/
-├── backend/                # FastAPI backend
-│   ├── app/
-│   │   ├── models/         # Database models
-│   │   ├── routes/         # API routes
-│   │   ├── services/       # Business logic
-│   │   └── repositories/   # Data access layer
-│   ├── tests/              # Backend tests
-│   └── pyproject.toml      # Backend dependencies
-├── frontend/               # Streamlit frontend
-│   ├── app.py              # Main frontend app
-│   ├── tests/              # Frontend tests
-│   └── pyproject.toml      # Frontend dependencies
-├── data/                   # Use directory to store data local to you
-├── dev.sh                  # Development utility script
-└── pyproject.toml          # Workspace configuration & common dependencies
-```
-
-
 ## Add Project dependencies
+
 Run `uv add <package_name>` at the root of the project, but if it is application specific, change to the app directory and run same command
 
 For a development dependency, add the `--dev` as in `uv add --dev <package_name>`
+
+## 🛠️ Troubleshooting
+
+### Database Issues
+
+For missing table column(s), or other related issues, you can drop the related table(s). NOTE: No migration files yet.
+
+#### Drop the table(s)
+
+> Assumption: **SQLite** client installed.
+
+```sh
+sqlite3 ./data/db.sqlite3
+```
+
+```sql
+DROP TABLE <table_name>;
+```
+
+#### Drop the database
+
+You can alternatively delete the entire database in `data/db.sqlite3` and restart the backend.
+
+### Missing Dependencies
+
+Run `uv sync --all-packages`
+
+### Missing environment variables
+
+Check the `.env.example` file for the respective app

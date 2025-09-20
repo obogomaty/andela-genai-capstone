@@ -30,12 +30,12 @@ case "${1:-help}" in
         ;;
 
     run-backend)
-        echo -e "${YELLOW}🛑 Running the backend...${NC}"
+        echo -e "${YELLOW}⚙️  Running the backend...${NC}"
         uv run --directory backend fastapi dev app/main.py
         ;;
 
     run-frontend)
-        echo -e "${YELLOW}🛑 Running the frontend...${NC}"
+        echo -e "${YELLOW}🖥️  Running the frontend...${NC}"
         uv run --directory frontend streamlit run app.py
         ;;
 
