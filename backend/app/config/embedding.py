@@ -7,13 +7,21 @@ from .utils import validate_required_fields
 
 
 class EmbeddingSettings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", env_prefix="EMBEDDING_", extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    PROVIDER: Annotated[EmbeddingProvider, Field(default=EmbeddingProvider.OLLAMA)]
-    MODEL: Annotated[str, Field(default="nomic-embed-text:latest")]
-    API_KEY: Annotated[SecretStr, Field(default="")]
+    PROVIDER: Annotated[
+        EmbeddingProvider, Field(default=EmbeddingProvider.OLLAMA, alias="EMBEDDING_PROVIDER")
+    ]
+
+    OLLAMA_MODEL: Annotated[str, Field(default="nomic-embed-text:latest")]
+
+    # Google
+    GOOGLE_API_KEY: Annotated[SecretStr, Field(default="")]
+    GOOGLE_EMBEDDING_MODEL: Annotated[str, Field(default="gemini-embedding-001")]
+
+    # OpenAI
+    OPENAI_API_KEY: Annotated[SecretStr, Field(default="")]
+    OPENAI_EMBEDDING_MODEL: Annotated[str, Field(default="text-embedding-3-small")]
 
     CHUNK_SIZE: Annotated[PositiveInt, Field(default=1000)]
     CHUNK_OVERLAP: Annotated[PositiveInt, Field(default=200)]
@@ -32,12 +40,26 @@ class EmbeddingSettings(BaseSettings):
     def validate_model(self):
         if self.PROVIDER == EmbeddingProvider.GOOGLE:
             return self._validate_google()
+        elif self.PROVIDER == EmbeddingProvider.OPENAI:
+            return self._validate_openai()
 
         return self
 
     def _validate_google(self):
         required_fields = {
-            "EMBEDDING_API_KEY": self.API_KEY,
+            "GOOGLE_API_KEY": self.GOOGLE_API_KEY.get_secret_value(),
+            "GOOGLE_EMBEDDING_MODEL": self.GOOGLE_EMBEDDING_MODEL,
+        }
+        validate_required_fields(
+            required_fields, "{field}" + f" must be set for '{self.PROVIDER}' provider"
+        )
+
+        return self
+
+    def _validate_openai(self):
+        required_fields = {
+            "OPENAI_API_KEY": self.OPENAI_API_KEY.get_secret_value(),
+            "OPENAI_EMBEDDING_MODEL": self.OPENAI_EMBEDDING_MODEL,
         }
         validate_required_fields(
             required_fields, "{field}" + f" must be set for '{self.PROVIDER}' provider"

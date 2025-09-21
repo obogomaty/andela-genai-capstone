@@ -14,3 +14,4 @@ class ChromaMode(StrEnum):
 class EmbeddingProvider(StrEnum):
     OLLAMA = "ollama"
     GOOGLE = "google"
+    OPENAI = "openai"
