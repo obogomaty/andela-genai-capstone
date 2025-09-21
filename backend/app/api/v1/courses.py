@@ -14,9 +14,13 @@ router = APIRouter(prefix="/courses", tags=["courses"])
 
 
 class CourseCreateRequest(BaseModel):
-    name: str = Field(..., max_length=100)
-    educational_level: str = Field(..., max_length=100)
-    description: str | None = Field(None, max_length=255)
+    name: str = Field(..., max_length=100, examples=["Biology", "Physics", "Chemistry"])
+    educational_level: str = Field(
+        ...,
+        max_length=100,
+        examples=["Primary", "Secondary", "Undergraduate", "Graduate", "General"],
+    )
+    description: str | None = Field(None, max_length=255, examples=[""])
 
 
 class CourseResponse(BaseModel):

@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.config.settings import AppSettings
+from app.config import AppSettings
 
 from .v1 import auth, users, educational_levels, documents, courses, flashcards, vectorstore
 
