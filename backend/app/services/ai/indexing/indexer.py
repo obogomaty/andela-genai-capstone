@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from langchain_core.document_loaders import BaseLoader
-from langchain_community.document_loaders import PyPDFLoader, TextLoader
+from langchain_community.document_loaders import PyPDFLoader, TextLoader, UnstructuredMarkdownLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 from loguru import logger
@@ -21,6 +21,7 @@ store = get_vector_store(settings)
 LOADER_MAPPING: dict[str, type[BaseLoader]] = {
     ".pdf": PyPDFLoader,
     ".txt": TextLoader,
+    ".md": UnstructuredMarkdownLoader,
 }
 
 

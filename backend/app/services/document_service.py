@@ -44,6 +44,7 @@ class DocumentService:
             "application/msword",
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             "text/markdown",
+            "text/x-markdown",  # Some systems use this MIME type
         }
 
         if file.content_type not in allowed_types:
