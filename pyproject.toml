@@ -4,12 +4,6 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = [
-    "httpx>=0.28.1",
-    "loguru>=0.7.3",
-    "pydantic-settings>=2.10.1",
-    "tenacity>=9.1.2",
-]
 
 [tool.ruff]
 line-length = 100
@@ -18,15 +12,10 @@ line-length = 100
 quote-style = "double"
 
 [tool.uv.workspace]
-members = ["backend", "frontend"]
-
-[dependency-groups]
-dev = [
-    "pre-commit>=4.3.0",
-    "pytest>=8.4.2",
-    "pytest-asyncio>=1.1.0",
-    "pytest-cov>=6.2.1",
-    "ruff>=0.12.11",
+members = [
+    "backend",
+    "frontend",
+    "common",
 ]
 
 [tool.pyright]

@@ -17,4 +17,8 @@ dependencies = [
     "pyjwt>=2.10.1",
     "pypdf>=6.0.0",
     "sqlmodel>=0.0.24",
+    "common"
 ]
+
+[tool.uv.sources]
+common = { workspace = true }
