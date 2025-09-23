@@ -14,7 +14,13 @@ from app.repositories import (
     DocumentRepository,
     FlashcardRepository,
 )
-from app.services import AuthService, CourseService, DocumentService, FlashcardService
+from app.services import (
+    AuthService,
+    CourseService,
+    DocumentService,
+    FlashcardService,
+    HealthService,
+)
 from app.database import get_session
 
 
@@ -77,6 +83,13 @@ def get_flashcard_service(
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
 ) -> FlashcardService:
     return FlashcardService(settings, flashcard_repo, course_repo)
+
+
+def get_health_service(
+    settings: Annotated[AppSettings, Depends(get_settings)],
+    db: Annotated[AsyncSession, Depends(get_session)],
+) -> HealthService:
+    return HealthService(settings=settings, db=db)
 
 
 security = HTTPBearer()

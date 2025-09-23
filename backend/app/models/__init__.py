@@ -4,10 +4,12 @@ from .auth_token import AuthToken
 from .document import Document
 from .base import BaseModel
 from .flashcard import Flashcard
+from .course import Course
 
 __all__ = [
     "User",
     "AuthToken",
+    "Course",
     "Document",
     "BaseModel",
     "Flashcard",
