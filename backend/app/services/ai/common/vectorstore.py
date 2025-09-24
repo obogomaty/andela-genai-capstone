@@ -1,6 +1,3 @@
-from typing import Optional
-
-
 from langchain_chroma import Chroma
 from langchain_core.vectorstores import VectorStore
 
@@ -9,7 +6,7 @@ from app.config import AppSettings
 from app.enums import VectorStoreProvider, ChromaMode
 from .embeddings import get_embeddings
 
-_store_client: Optional[VectorStore] = None
+_store_client: VectorStore | None = None
 
 
 def get_vector_store(settings: AppSettings) -> VectorStore:
@@ -32,12 +29,12 @@ def _get_chroma_client(settings: AppSettings) -> VectorStore:
     logger.info("Creating a Chroma client in {} mode", sts.CHROMA_MODE)
 
     kwargs = {
-        "collection_name": sts.COLLECTION_NAME,
+        "collection_name": f"{sts.COLLECTION_NAME}-{settings.embedding.PROVIDER}",
         "embedding_function": get_embeddings(settings),
     }
 
     if sts.CHROMA_MODE == ChromaMode.CLOUD:
-        kwargs["chroma_cloud_api_key"] = sts.CHROMA_API_KEY
+        kwargs["chroma_cloud_api_key"] = sts.CHROMA_API_KEY.get_secret_value()
         kwargs["tenant"] = sts.CHROMA_TENANT
         kwargs["database"] = sts.CHROMA_DATABASE
     elif sts.CHROMA_MODE == ChromaMode.PERSISTENT:

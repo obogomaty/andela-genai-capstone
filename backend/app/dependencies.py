@@ -1,5 +1,6 @@
 from typing import Annotated
 
+from langchain_core.language_models.chat_models import BaseChatModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Depends, HTTPException
 
@@ -21,6 +22,8 @@ from app.services import (
     FlashcardService,
     HealthService,
 )
+from app.services.ai.chat.service import ChatService
+from app.services.ai.common import get_llm as create_chat_model
 from app.database import get_session
 
 
@@ -90,6 +93,26 @@ def get_health_service(
     db: Annotated[AsyncSession, Depends(get_session)],
 ) -> HealthService:
     return HealthService(settings=settings, db=db)
+
+
+def get_chat_model(
+    settings: Annotated[AppSettings, Depends(get_settings)],
+) -> BaseChatModel:
+    return create_chat_model(settings)
+
+
+def get_chat_service(
+    settings: Annotated[AppSettings, Depends(get_settings)],
+    course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
+    document_repo: Annotated[DocumentRepository, Depends(get_document_repository)],
+    chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
+) -> ChatService:
+    return ChatService(
+        settings=settings,
+        chat_model=chat_model,
+        course_repo=course_repo,
+        document_repo=document_repo,
+    )
 
 
 security = HTTPBearer()

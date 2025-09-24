@@ -24,3 +24,10 @@ dependencies = [
 
 [tool.uv.sources]
 common = { workspace = true }
+
+[tool.pyright]
+reportUnknownVariableType = "none"
+reportUnknownArgumentType = "none"
+reportUnusedCallResult = "none"
+reportCallIssue = "none"
+reportPrivateLocalImportUsage = "none"

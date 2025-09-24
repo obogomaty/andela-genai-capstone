@@ -20,6 +20,7 @@ from .constants import (
 from .email import EmailSettings
 from .vectorstore import VectorStoreSettings
 from .embedding import EmbeddingSettings
+from .llm import LLMSettings
 
 
 class AppSettings(BaseSettings):
@@ -48,6 +49,7 @@ class AppSettings(BaseSettings):
     email: Annotated[EmailSettings, Field(default_factory=EmailSettings)]
     vectorstore: Annotated[VectorStoreSettings, Field(default_factory=VectorStoreSettings)]
     embedding: Annotated[EmbeddingSettings, Field(default_factory=EmbeddingSettings)]
+    llm: Annotated[LLMSettings, Field(default_factory=LLMSettings)]
 
     DATABASE_URL: Annotated[str, Field(default="sqlite+aiosqlite:///../data/db.sqlite3")]
 

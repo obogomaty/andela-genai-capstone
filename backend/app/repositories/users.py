@@ -1,6 +1,6 @@
 from typing import Optional
 from sqlmodel import select
-from sqlmodel.ext.asyncio.session import AsyncSession
+from sqlalchemy.ext.asyncio.session import AsyncSession
 
 from app.models import User
 from .base import GenericRepository

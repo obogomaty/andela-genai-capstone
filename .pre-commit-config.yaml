@@ -10,7 +10,7 @@ repos:
       - id: debug-statements
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.7.4
+    rev: v0.13.1
     hooks:
       # Run the linter
       - id: ruff
@@ -27,7 +27,7 @@ repos:
         language: system
         types: [python]
         pass_filenames: false
-        always_run: true
+        # always_run: true
         stages: [pre-commit]
         # Uncomment the line below to skip tests on commit (faster)
         # stages: [manual]

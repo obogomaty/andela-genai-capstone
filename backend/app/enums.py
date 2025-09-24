@@ -15,3 +15,9 @@ class EmbeddingProvider(StrEnum):
     OLLAMA = "ollama"
     GOOGLE = "google"
     OPENAI = "openai"
+
+
+class LLMProvider(StrEnum):
+    OLLAMA = "ollama"
+    OPENAI = "openai"
+    GOOGLE = "google"
