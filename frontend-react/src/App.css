@@ -84,6 +84,7 @@
 /* Header */
 .app-header {
   width: 100%;
+  margin: 0 auto;
   color: var(--text);
   padding: 1rem 0;
   position: sticky;
@@ -92,7 +93,7 @@
   backdrop-filter: blur(6px);
 }
 .app-header .container {
-  max-width: 960px;
+  width: 100%;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -217,12 +218,13 @@
 
 /* Footer */
 .app-footer {
-  width: 100%;
+  width: 85%;
+  margin: 0 auto;
   padding: 1rem 0;
   margin-top: auto;
 }
 .app-footer .container {
-  max-width: 960px;
+  width: 100%;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -360,7 +362,7 @@ p {
 .ghost-btn {
   color: var(--text) !important;
   background: transparent !important;
-  border-color: #5CBFFE;
+  border-color: #5cbffe;
   border: 1px solid transparent;
   box-shadow: none !important;
 }
