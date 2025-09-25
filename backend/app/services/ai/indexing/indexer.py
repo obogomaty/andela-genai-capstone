@@ -115,7 +115,7 @@ async def _get_document(
     if doc is None:
         raise Exception(f"Document {doc_id} not found")
 
-    path = Path(settings.UPLOAD_DIR.resolve(), doc.filename)
+    path = Path(settings.upload.DIR.resolve(), doc.filename)
 
     if not path.exists():
         raise Exception(f"Document {doc_id} file {path} not found")

@@ -3,8 +3,6 @@ from typing import Annotated
 from pydantic import (
     Field,
     HttpUrl,
-    ByteSize,
-    DirectoryPath,
     field_validator,
     ValidationInfo,
     StringConstraints,
@@ -21,6 +19,7 @@ from .email import EmailSettings
 from .vectorstore import VectorStoreSettings
 from .embedding import EmbeddingSettings
 from .llm import LLMSettings
+from .upload import UploadSettings
 
 
 class AppSettings(BaseSettings):
@@ -50,12 +49,9 @@ class AppSettings(BaseSettings):
     vectorstore: Annotated[VectorStoreSettings, Field(default_factory=VectorStoreSettings)]
     embedding: Annotated[EmbeddingSettings, Field(default_factory=EmbeddingSettings)]
     llm: Annotated[LLMSettings, Field(default_factory=LLMSettings)]
+    upload: Annotated[UploadSettings, Field(default_factory=UploadSettings)]
 
     DATABASE_URL: Annotated[str, Field(default="sqlite+aiosqlite:///../data/db.sqlite3")]
-
-    # Upload
-    UPLOAD_DIR: Annotated[DirectoryPath, Field(default="../data/uploads")]
-    UPLOAD_MAX_FILE_SIZE: Annotated[ByteSize, Field(default="5MiB")]
 
     # JWT Configuration
     JWT_SECRET_KEY: Annotated[
