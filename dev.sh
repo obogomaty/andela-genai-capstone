@@ -59,6 +59,11 @@ case "${1:-help}" in
         uv run --directory frontend pytest --cov
         ;;
 
+    build-backend)
+        echo -e "${YELLOW}🐳 Building backend docker image...${NC}"
+        docker build --target production --tag studynotes-api --no-cache -f backend/Dockerfile .
+        ;;
+
     help|--help|-h)
         echo -e "${BLUE}Available commands:${NC}"
         echo "  setup             - Sets up the development environment"
@@ -68,6 +73,7 @@ case "${1:-help}" in
         echo "  test-frontend-cov - Run frontend tests with coverage"
         echo "  test-backend      - Run backend tests"
         echo "  test-backend-cov  - Run backend tests with coverage"
+        echo "  build-backend     - Build the backend docker image"
         echo "  help              - Show this help message (default)"
         echo ""
         echo -e "${BLUE}Usage examples:${NC}"
