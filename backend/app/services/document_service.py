@@ -47,7 +47,11 @@ class DocumentService:
             "text/x-markdown",  # Some systems use this MIME type
         }
 
-        if file.content_type not in allowed_types:
+        is_acceptable_file = file.content_type in allowed_types or (
+            file.filename.split(".")[-1].lower() and file.content_type == "application/octet-stream"
+        )
+
+        if not is_acceptable_file:
             logger.warning(f"Unsupported file: name {file.filename} type {file.content_type}")
             raise HTTPException(
                 status_code=400, detail="Invalid file type. Allowed: PDF, TXT, DOC, DOCX, MD"
