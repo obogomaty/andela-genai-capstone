@@ -1,5 +1,4 @@
 from enum import StrEnum
-
 from datetime import datetime
 
 from sqlmodel import Field, Index, Column, Enum as SQLEnum, UniqueConstraint

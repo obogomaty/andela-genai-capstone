@@ -21,6 +21,7 @@ from app.services import (
     DocumentService,
     FlashcardService,
     HealthService,
+    UserService,
 )
 from app.services.ai.chat.service import ChatService
 from app.services.ai.common import get_llm as create_chat_model
@@ -55,6 +56,13 @@ def get_flashcard_repository(
     db: Annotated[AsyncSession, Depends(get_session)],
 ) -> FlashcardRepository:
     return FlashcardRepository(db)
+
+
+def get_user_service(
+    settings: Annotated[AppSettings, Depends(get_settings)],
+    user_repository: Annotated[UserRepository, Depends(get_user_repository)],
+) -> UserService:
+    return UserService(settings, user_repository)
 
 
 def get_auth_service(

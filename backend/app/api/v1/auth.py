@@ -10,6 +10,8 @@ from app.services import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
+settings = get_settings()
+
 
 class LoginRequest(BaseModel):
     email: EmailStr
@@ -21,10 +23,24 @@ class LoginResponse(BaseModel):
 
 
 class VerifyRequest(BaseModel):
-    token: str = Field(..., min_length=1, max_length=1000)
+    token: str = Field(..., description="The login token", min_length=1, max_length=1000)
 
 
-@router.post("/login", summary="Request a login link", response_model=LoginResponse)
+class VerifyResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int = Field(
+        settings.ACCESS_TOKEN_EXPIRY_SECONDS,
+        description="The number of seconds until the token expires",
+    )
+
+
+@router.post(
+    "/login",
+    summary="Request a one-time use login token",
+    description=f"The requested login token expires in {settings.ACCESS_TOKEN_EXPIRY_SECONDS} seconds",
+    response_model=LoginResponse,
+)
 async def request_login(
     data: LoginRequest,
     auth_service: Annotated[AuthService, Depends(get_auth_service)],
@@ -44,7 +60,7 @@ async def request_login(
     return LoginResponse(message="Login email sent")
 
 
-@router.post("/verify")
+@router.post("/verify", summary="Verify the login token", response_model=VerifyResponse)
 async def verify_token(
     data: VerifyRequest, auth_service: Annotated[AuthService, Depends(get_auth_service)]
 ):
@@ -53,4 +69,6 @@ async def verify_token(
     if not jwt_token:
         raise HTTPException(status_code=400, detail="Invalid or expired token")
 
-    return {"access_token": jwt_token, "token_type": "bearer"}
+    return VerifyResponse(
+        access_token=jwt_token, token_type="bearer", expires_in=settings.ACCESS_TOKEN_EXPIRY_SECONDS
+    )
