@@ -178,4 +178,16 @@ Ensure your firewall isn't blocking the Vite dev server. You can also try runnin
 
 ```bash
 npm run dev -- --host
-```
+
+
+## Running Ollama Locally
+
+Follow this step-by-step guide to install and run Ollama on Linux. The guide includes instructions to:
+
+- Install Ollama
+- Pull the embedding and LLM models used in this repo (from `.env.example`)
+- Start the Ollama server
+- Run a quick test to verify it’s working
+
+ See the full guide here: [Running Ollama Locally](guides/running-ollama.md)
+
