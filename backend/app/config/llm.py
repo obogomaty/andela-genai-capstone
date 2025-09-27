@@ -16,21 +16,21 @@ class LLMSettings(BaseSettings):
 
     # Ollama
     OLLAMA_BASE_URL: Annotated[str, Field(default="http://localhost:11434")]
-    OLLAMA_MODEL: Annotated[str, Field(default="llama3.2:3b")]
+    OLLAMA_MODEL: Annotated[str, Field(default="")]
     OLLAMA_TEMPERATURE: Annotated[float, Field(default=0.7, ge=0.0, le=2.0)]
     OLLAMA_MAX_TOKENS: Annotated[int, Field(default=1000, ge=1)]
 
     # Google
     GOOGLE_API_KEY: Annotated[SecretStr, Field(default="")]
     # GOOGLE_BASE_URL: Annotated[str, Field(default="https://generativelanguage.googleapis.com/v1beta2")]
-    GOOGLE_MODEL: Annotated[str, Field(default="text-bison-001")]
+    GOOGLE_MODEL: Annotated[str, Field(default="")]
     GOOGLE_TEMPERATURE: Annotated[float, Field(default=0.7, ge=0.0, le=2.0)]
     GOOGLE_MAX_TOKENS: Annotated[int, Field(default=1000, ge=1)]
 
     # OpenAI
     OPENAI_API_KEY: Annotated[SecretStr, Field(default="")]
     OPENAI_BASE_URL: Annotated[str, Field(default="https://api.openai.com/v1")]
-    OPENAI_MODEL: Annotated[str, Field(default="text-davinci-003")]
+    OPENAI_MODEL: Annotated[str, Field(default="")]
     OPENAI_TEMPERATURE: Annotated[float, Field(default=0.7, ge=0.0, le=2.0)]
     OPENAI_MAX_TOKENS: Annotated[int, Field(default=1000, ge=1)]
 

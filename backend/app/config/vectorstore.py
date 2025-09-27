@@ -32,7 +32,7 @@ class VectorStoreSettings(BaseSettings):
     def _validate_chroma(self):
         if self.CHROMA_MODE == ChromaMode.CLOUD:
             required_fields = {
-                "CHROMA_API_KEY": self.CHROMA_API_KEY,
+                "CHROMA_API_KEY": self.CHROMA_API_KEY.get_secret_value(),
                 "CHROMA_TENANT": self.CHROMA_TENANT,
                 "CHROMA_DATABASE": self.CHROMA_DATABASE,
             }
