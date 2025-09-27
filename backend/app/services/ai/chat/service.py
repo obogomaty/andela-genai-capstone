@@ -65,11 +65,11 @@ class ChatService:
 
         # logger.debug(f"Tokens: {self.llm.get_num_tokens_from_messages([HumanMessage(content=message)])}")
         # Retrieve relevant documents
-        # retriever = self.vector_store.as_retriever(k=5, filter={"course_id": course_id})
-        retriever = self.vector_store.as_retriever(
-            search_type="similarity_score_threshold",
-            search_kwargs={"k": 5, "filter": {"course_id": course_id}, "score_threshold": 0.7},
-        )
+        retriever = self.vector_store.as_retriever(k=5, filter={"course_id": course_id})
+        # retriever = self.vector_store.as_retriever(
+        #     search_type="similarity_score_threshold",
+        #     search_kwargs={"k": 5, "filter": {"course_id": course_id}, "score_threshold": 0.7},
+        # )
 
         retriever_tool = create_retriever_tool(
             retriever,
