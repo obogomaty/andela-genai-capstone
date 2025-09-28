@@ -2,6 +2,7 @@ from collections.abc import AsyncGenerator
 
 from sqlmodel import SQLModel
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine, AsyncSession
+from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 
 import app.models  # noqa: F401 - Ensures all models are registered with SQLModel
 from app.config import get_settings
@@ -16,6 +17,7 @@ async def init_db():
 
 
 async_session = async_sessionmaker(engine, expire_on_commit=False)
+SQLAlchemyInstrumentor().instrument(engine=engine.sync_engine)
 
 
 async def get_session() -> AsyncGenerator[AsyncSession, None]:

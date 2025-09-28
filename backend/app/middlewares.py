@@ -11,8 +11,8 @@ def register_middlewares(app: FastAPI, settings: AppSettings):
 def _add_cors(app: FastAPI, settings: AppSettings):
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.CORS_WHITELIST,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=settings.cors.ALLOW_ORIGINS,
+        allow_credentials=settings.cors.ALLOW_CREDENTIALS,
+        allow_methods=settings.cors.ALLOW_METHODS,
+        allow_headers=settings.cors.ALLOW_HEADERS,
     )

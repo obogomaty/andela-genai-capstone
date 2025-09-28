@@ -1,7 +1,7 @@
 import os
 import sys
 import tempfile
-from typing import AsyncGenerator
+from collections.abc import AsyncGenerator
 
 from pathlib import Path
 
@@ -14,10 +14,11 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 _temp_upload_dir = tempfile.mkdtemp(prefix="pytest_uploads_")
 
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///:memory:"
-os.environ["DEBUG"] = "False"
+os.environ["DEBUG"] = "false"
 os.environ["EMAIL_PROVIDER"] = "console"
 os.environ["JWT_SECRET_KEY"] = "c335c26eed3bbb2f5d602d02741619e01b339cdd6faae71842e05c42ca1f5038"
 os.environ["UPLOAD_DIR"] = _temp_upload_dir
+os.environ["OTEL_SDK_DISABLED"] = "true"
 
 from app.database import init_db, close_db, get_session  # noqa E402
 

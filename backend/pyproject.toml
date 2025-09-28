@@ -19,7 +19,10 @@ dependencies = [
     "pypdf>=6.0.0",
     "sqlmodel>=0.0.24",
     "unstructured>=0.18.15",
-    "common"
+    "common",
+    "opentelemetry-exporter-prometheus>=0.58b0",
+    "opentelemetry-instrumentation-sqlalchemy>=0.58b0",
+    "opentelemetry-instrumentation-fastapi>=0.58b0",
 ]
 
 [tool.uv.sources]
@@ -31,3 +34,4 @@ reportUnknownArgumentType = "none"
 reportUnusedCallResult = "none"
 reportCallIssue = "none"
 reportPrivateLocalImportUsage = "none"
+reportUnannotatedClassAttribute = "none"

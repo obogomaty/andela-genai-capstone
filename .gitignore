@@ -65,3 +65,6 @@ local_settings.py
 *.sqlite
 .ruff_cache
 .venv
+
+# A personal scratchpad for developers to keep their ideas, notes, and experiments
+*dev-scratchpad/
