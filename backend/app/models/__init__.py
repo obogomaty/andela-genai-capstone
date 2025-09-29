@@ -5,6 +5,7 @@ from .document import Document
 from .base import BaseModel
 from .flashcard import Flashcard
 from .course import Course
+from .ai_token_tracker import AITokenTracker
 
 __all__ = [
     "User",
@@ -13,4 +14,5 @@ __all__ = [
     "Document",
     "BaseModel",
     "Flashcard",
+    "AITokenTracker",
 ]

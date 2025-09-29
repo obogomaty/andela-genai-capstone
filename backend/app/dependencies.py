@@ -14,6 +14,7 @@ from app.repositories import (
     CourseRepository,
     DocumentRepository,
     FlashcardRepository,
+    AITokenTrackerRepository,
 )
 from app.services import (
     AuthService,
@@ -21,6 +22,7 @@ from app.services import (
     DocumentService,
     FlashcardService,
     HealthService,
+    UserService,
 )
 from app.services.ai.chat.service import ChatService
 from app.services.ai.common import get_llm as create_chat_model
@@ -55,6 +57,19 @@ def get_flashcard_repository(
     db: Annotated[AsyncSession, Depends(get_session)],
 ) -> FlashcardRepository:
     return FlashcardRepository(db)
+
+
+def get_user_service(
+    settings: Annotated[AppSettings, Depends(get_settings)],
+    user_repository: Annotated[UserRepository, Depends(get_user_repository)],
+) -> UserService:
+    return UserService(settings, user_repository)
+
+
+def get_ai_token_tracker_repository(
+    db: Annotated[AsyncSession, Depends(get_session)],
+) -> AITokenTrackerRepository:
+    return AITokenTrackerRepository(db)
 
 
 def get_auth_service(
@@ -106,12 +121,16 @@ def get_chat_service(
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
     document_repo: Annotated[DocumentRepository, Depends(get_document_repository)],
     chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
+    token_tracker_repo: Annotated[
+        AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
+    ],
 ) -> ChatService:
     return ChatService(
         settings=settings,
         chat_model=chat_model,
         course_repo=course_repo,
         document_repo=document_repo,
+        token_tracker_repo=token_tracker_repo,
     )
 
 

@@ -21,3 +21,9 @@ class LLMProvider(StrEnum):
     OLLAMA = "ollama"
     OPENAI = "openai"
     GOOGLE = "google"
+
+
+class SubscriptionPlan(StrEnum):
+    FREE = "free"
+    BASIC = "basic"
+    PREMIUM = "premium"

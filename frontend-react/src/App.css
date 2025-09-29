@@ -1,34 +1,12 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap");
+
 #root {
   width: 85%;
   max-width: none;
   margin: 0 auto;
   padding: 2rem;
   text-align: center;
-  height: 100vh; /* fixed height */
-  overflow: hidden; /* prevent page overflow */
 }
-
-/* Prefer Alan Sans throughout the app. If you have local font files, place them in /public/fonts and uncomment the @font-face rules below. */
-/* Try to load from a web provider if available (optional). */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap");
-
-/* Example local fallback (uncomment and provide files in public/fonts):
-@font-face {
-  font-family: 'Alan Sans';
-  src: url('/fonts/AlanSans-Regular.woff2') format('woff2'),
-       url('/fonts/AlanSans-Regular.woff') format('woff');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Alan Sans';
-  src: url('/fonts/AlanSans-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: bold;
-  font-display: swap;
-}
-*/
 
 .logo {
   height: 6em;

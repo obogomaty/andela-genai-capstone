@@ -23,12 +23,12 @@ class DocumentService:
         self.settings = settings
         self.course_repo = course_repo
         self.document_repo = document_repo
-        self.upload_dir = settings.UPLOAD_DIR
+        self.upload_dir = settings.upload.DIR
 
     def _validate_file(self, file: UploadFile) -> None:
         """Validate uploaded file"""
         logger.debug(f"Validating file {file.filename} of size {file.size} bytes")
-        max_size = self.settings.UPLOAD_MAX_FILE_SIZE
+        max_size = self.settings.upload.MAX_FILE_SIZE
         if file.size and file.size > max_size:
             logger.warning(
                 f"File {file.filename} exceeds maximum size of {max_size.human_readable(False)}"
@@ -47,8 +47,12 @@ class DocumentService:
             "text/x-markdown",  # Some systems use this MIME type
         }
 
-        if file.content_type not in allowed_types:
-            logger.warning(f"Unsupported file type {file.filename}")
+        is_acceptable_file = file.content_type in allowed_types or (
+            file.filename.split(".")[-1].lower() and file.content_type == "application/octet-stream"
+        )
+
+        if not is_acceptable_file:
+            logger.warning(f"Unsupported file: name {file.filename} type {file.content_type}")
             raise HTTPException(
                 status_code=400, detail="Invalid file type. Allowed: PDF, TXT, DOC, DOCX, MD"
             )

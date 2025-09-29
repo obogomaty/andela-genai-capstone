@@ -1,3 +1,8 @@
-from .connection import get_session, init_db, close_db
+from .connection import engine, get_session, init_db, close_db
 
-__all__ = ["get_session", "init_db", "close_db"]
+__all__ = [
+    "engine",
+    "get_session",
+    "init_db",
+    "close_db",
+]

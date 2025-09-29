@@ -2,9 +2,6 @@ from typing import Annotated
 
 from pydantic import (
     Field,
-    HttpUrl,
-    ByteSize,
-    DirectoryPath,
     field_validator,
     ValidationInfo,
     StringConstraints,
@@ -21,6 +18,8 @@ from .email import EmailSettings
 from .vectorstore import VectorStoreSettings
 from .embedding import EmbeddingSettings
 from .llm import LLMSettings
+from .upload import UploadSettings
+from .cors import CORSSettings
 
 
 class AppSettings(BaseSettings):
@@ -41,21 +40,16 @@ class AppSettings(BaseSettings):
     LOG_LEVEL: Annotated[str, Field(default="INFO")]
     LOG_FORMAT: Annotated[str, Field(default="text")]  # json or text
 
-    CORS_WHITELIST: Annotated[
-        list[str],
-        Field(default=["http://localhost:8501"]),
+    email: Annotated[EmailSettings, Field(default_factory=lambda: EmailSettings())]
+    vectorstore: Annotated[
+        VectorStoreSettings, Field(default_factory=lambda: VectorStoreSettings())
     ]
-
-    email: Annotated[EmailSettings, Field(default_factory=EmailSettings)]
-    vectorstore: Annotated[VectorStoreSettings, Field(default_factory=VectorStoreSettings)]
-    embedding: Annotated[EmbeddingSettings, Field(default_factory=EmbeddingSettings)]
-    llm: Annotated[LLMSettings, Field(default_factory=LLMSettings)]
+    embedding: Annotated[EmbeddingSettings, Field(default_factory=lambda: EmbeddingSettings())]
+    llm: Annotated[LLMSettings, Field(default_factory=lambda: LLMSettings())]
+    upload: Annotated[UploadSettings, Field(default_factory=lambda: UploadSettings())]
+    cors: Annotated[CORSSettings, Field(default_factory=lambda: CORSSettings())]
 
     DATABASE_URL: Annotated[str, Field(default="sqlite+aiosqlite:///../data/db.sqlite3")]
-
-    # Upload
-    UPLOAD_DIR: Annotated[DirectoryPath, Field(default="../data/uploads")]
-    UPLOAD_MAX_FILE_SIZE: Annotated[ByteSize, Field(default="5MiB")]
 
     # JWT Configuration
     JWT_SECRET_KEY: Annotated[
@@ -75,14 +69,4 @@ class AppSettings(BaseSettings):
             import warnings
 
             warnings.warn("Using default JWT secret key! Change this in production!")
-        return v
-
-    @field_validator("CORS_WHITELIST")
-    def validate_cors_whitelist(cls, v: list[str]):
-        for origin in v:
-            try:
-                HttpUrl(origin)
-            except ValueError:
-                if origin != "*":
-                    raise ValueError(f"Invalid CORS origin: {origin}")
         return v

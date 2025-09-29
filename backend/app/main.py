@@ -2,14 +2,18 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+# from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+# from opentelemetry import metrics, trace
+
 from app.logger import logger, configure_logger
 from app.config import get_settings
 from app.middlewares import register_middlewares
 from app.api import register_routes
-from app.database import init_db, close_db
+from app.database import init_db, close_db, engine as db_engine
 from app.exceptions import register_exception_handlers
 from app.schemas import ErrorResponse
 from app.services import ai
+from app.telemetry import setup as telemetry_setup, shutdown as telemetry_shutdown
 
 settings = get_settings()
 configure_logger(settings)
@@ -20,11 +24,14 @@ async def lifespan(app: FastAPI):
     logger.info("Setting up database")
     await init_db()
     ai.init_services(settings)
+    telemetry_setup(settings, app, db_engine)
+    logger.info("Setting up complete")
 
     yield
 
     logger.info("Application is shutting down")
     await close_db()
+    telemetry_shutdown()
 
 
 app = FastAPI(
@@ -32,6 +39,7 @@ app = FastAPI(
     version=settings.APP_VERSION,
     lifespan=lifespan,
     responses={422: {"model": ErrorResponse}},
+    swagger_ui_parameters={"docExpansion": "none"},
 )
 
 register_exception_handlers(app)
