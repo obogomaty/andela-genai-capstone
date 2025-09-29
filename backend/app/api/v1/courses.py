@@ -9,6 +9,7 @@ from app.dependencies import get_current_user
 from app.models import User
 from app.dependencies import get_course_service, get_document_service
 from app.services import CourseService, DocumentService
+from app.enums import DocumentStatus
 
 router = APIRouter(prefix="/courses", tags=["courses"])
 
@@ -33,7 +34,8 @@ class CourseResponse(BaseModel):
 
 class DocumentResponse(BaseModel):
     id: str
-    original_filename: str
+    filename: str
+    status: DocumentStatus
     created_at: datetime
 
 

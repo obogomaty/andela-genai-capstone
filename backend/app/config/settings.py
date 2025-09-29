@@ -5,6 +5,7 @@ from pydantic import (
     field_validator,
     ValidationInfo,
     StringConstraints,
+    DirectoryPath,
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -35,6 +36,8 @@ class AppSettings(BaseSettings):
     DEMO_MODE: Annotated[bool, Field(alias="APP_DEMO_MODE", default=False)]
 
     DEBUG: Annotated[bool, Field(default=False)]
+
+    DATA_DIR: Annotated[DirectoryPath, Field(default="../data")]
 
     # Logging
     LOG_LEVEL: Annotated[str, Field(default="INFO")]

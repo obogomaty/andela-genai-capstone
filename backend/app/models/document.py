@@ -1,16 +1,16 @@
 from enum import StrEnum
 from datetime import datetime
+from typing import Any
 
-from sqlmodel import Field, Index, Column, Enum as SQLEnum, UniqueConstraint
+from sqlmodel import Field, Index, Column, Enum as SQLEnum, UniqueConstraint, JSON
+from sqlalchemy.ext.mutable import MutableDict
 
+from app.enums import DocumentStatus
 from .base import BaseModel
 
 
-class DocumentStatus(StrEnum):
-    PENDING = "pending"
-    PROCESSING = "processing"
-    COMPLETED = "completed"
-    FAILED = "failed"
+class MetadataKeys(StrEnum):
+    PARENT_CHUNK_IDS = "parent_chunk_ids"
 
 
 class Document(BaseModel, table=True):
@@ -18,13 +18,14 @@ class Document(BaseModel, table=True):
     __table_args__ = (
         Index("ix_documents_user_id", "user_id", "filename"),
         UniqueConstraint("course_id", "file_hash", name="unq_course_file_hash"),
-        UniqueConstraint("course_id", "original_filename", name="unq_course_original_filename"),
+        UniqueConstraint("course_id", "filename", name="unq_course_filename"),
     )
 
     user_id: str = Field(foreign_key="users.id", nullable=False)
     course_id: str = Field(foreign_key="courses.id", nullable=False)
+    # FIXME: Rename to storage_key
+    storage_key: str
     filename: str
-    original_filename: str
     file_size: int
     file_hash: str = Field(max_digits=64, nullable=False)
     content_type: str
@@ -33,6 +34,15 @@ class Document(BaseModel, table=True):
         default=DocumentStatus.PENDING, sa_column=Column(SQLEnum(DocumentStatus), nullable=False)
     )
     processed_at: datetime | None = Field(default=None)
+    metadata_: dict[str, Any] = Field(default={}, sa_column=Column(MutableDict.as_mutable(JSON)))
 
     def is_processable(self) -> bool:
         return self.status in [DocumentStatus.PENDING, DocumentStatus.FAILED]
+
+    @property
+    def parent_chunk_ids(self) -> list[str]:
+        return self.metadata_.get(MetadataKeys.PARENT_CHUNK_IDS, [])
+
+    @parent_chunk_ids.setter
+    def parent_chunk_ids(self, chunk_ids: list[str]) -> None:
+        self.metadata_[MetadataKeys.PARENT_CHUNK_IDS] = chunk_ids
