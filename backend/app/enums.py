@@ -27,3 +27,10 @@ class SubscriptionPlan(StrEnum):
     FREE = "free"
     BASIC = "basic"
     PREMIUM = "premium"
+
+
+class DocumentStatus(StrEnum):
+    PENDING = "pending"
+    PROCESSING = "processing"
+    COMPLETED = "completed"
+    FAILED = "failed"

@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar, Type, Sequence, override
+from typing import Any, Generic, TypeVar, Type, Sequence, override
 
 from sqlmodel import SQLModel, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,7 +17,7 @@ class Repository(ABC, Generic[T]):
         pass
 
     @abstractmethod
-    async def update(self, id: str, updates: dict[str, any]) -> T | None:
+    async def update(self, id: str, updates: dict[str, Any]) -> T | None:
         pass
 
     @abstractmethod
@@ -48,7 +48,7 @@ class GenericRepository(Repository[T]):
         return result.scalar_one_or_none()
 
     @override
-    async def update(self, id: str, updates: dict[str, any]) -> T | None:
+    async def update(self, id: str, updates: dict[str, Any]) -> T | None:
         record = await self.get(id)
         if record:
             for key, value in updates.items():

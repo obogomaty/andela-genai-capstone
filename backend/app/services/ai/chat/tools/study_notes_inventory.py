@@ -28,7 +28,7 @@ def create_study_notes_inventory_tool(repo: DocumentRepository):
                 {
                     "study_notes": [
                         {
-                            "name": doc.original_filename,
+                            "name": doc.filename,
                             "size_bytes": doc.file_size,
                             "uploaded_at": doc.created_at.isoformat(),
                         }

@@ -33,13 +33,11 @@ class DocumentRepository(GenericRepository[Document]):
         result = await self.session.execute(statement)
         return result.scalar_one_or_none()
 
-    async def get_by_course_id_and_original_filename(
-        self, course_id: str, original_filename: str
-    ) -> Document | None:
+    async def get_by_course_id_and_filename(self, course_id: str, filename: str) -> Document | None:
         statement = (
             select(Document)
             .where(Document.course_id == course_id)
-            .where(Document.original_filename == original_filename)
+            .where(Document.filename == filename)
         )
         result = await self.session.execute(statement)
         return result.scalar_one_or_none()

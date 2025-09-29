@@ -1,7 +1,7 @@
 from functools import lru_cache
 from dotenv import load_dotenv
 
-from .settings import AppSettings
+from .settings import AppSettings, EmbeddingSettings
 
 load_dotenv()
 
@@ -11,4 +11,4 @@ def get_settings() -> AppSettings:
     return AppSettings()
 
 
-__all__ = ["AppSettings"]
+__all__ = ["AppSettings", "EmbeddingSettings"]

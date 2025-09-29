@@ -89,7 +89,7 @@ class DocumentService:
     ) -> Document:
         """Update existing document with new file data"""
         logger.info(f"Updating existing document {document.id}")
-        document.filename = unique_filename
+        document.storage_key = unique_filename
         document.file_size = len(content)
         document.file_hash = file_hash
         document.content_type = content_type
@@ -119,8 +119,8 @@ class DocumentService:
         document = Document(
             course_id=course_id,
             user_id=user_id,
-            filename=unique_filename,
-            original_filename=original_filename,
+            storage_key=unique_filename,
+            filename=original_filename,
             file_size=len(content),
             file_hash=file_hash,
             content_type=content_type,
@@ -158,7 +158,7 @@ class DocumentService:
 
         content = await self._save_file_to_disk(file, file_path)
 
-        existing_by_name = await self.document_repo.get_by_course_id_and_original_filename(
+        existing_by_name = await self.document_repo.get_by_course_id_and_filename(
             course_id, file.filename
         )
 
