@@ -1,4 +1,5 @@
 import hashlib
+from uuid import uuid4
 
 from fastapi import UploadFile
 
@@ -12,3 +13,7 @@ def compute_file_hash(file: UploadFile, algo: str = "sha256", chunk_size: int = 
     _ = file.file.seek(0)
 
     return h.hexdigest()
+
+
+def generate_uuid():
+    return str(uuid4())

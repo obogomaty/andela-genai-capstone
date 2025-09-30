@@ -1,7 +1,6 @@
 import secrets
 import jwt
 from datetime import datetime, timezone, timedelta
-from typing import Optional
 from fastapi import BackgroundTasks
 
 from app.models import User, AuthToken
@@ -40,7 +39,7 @@ class AuthService:
         background_tasks.add_task(messages.send_login_magic_link, email, token, base_url)
         return token
 
-    async def verify_token(self, token: str) -> Optional[str]:
+    async def verify_token(self, token: str) -> str | None:
         auth_token = await self.tokens_repo.get_by_token(token)
 
         if not auth_token or auth_token.is_used or auth_token.is_expired:
@@ -59,15 +58,19 @@ class AuthService:
         }
 
         jwt_token = jwt.encode(
-            payload, self.settings.JWT_SECRET_KEY, algorithm=self.settings.JWT_ALGORITHM
+            payload,
+            self.settings.JWT_SECRET_KEY.get_secret_value(),
+            algorithm=self.settings.JWT_ALGORITHM,
         )
 
         return jwt_token
 
-    async def verify_jwt(self, jwt_token: str) -> Optional[str]:
+    async def verify_jwt(self, jwt_token: str) -> str | None:
         try:
             payload = jwt.decode(
-                jwt_token, self.settings.JWT_SECRET_KEY, algorithms=[self.settings.JWT_ALGORITHM]
+                jwt_token,
+                self.settings.JWT_SECRET_KEY.get_secret_value(),
+                algorithms=[self.settings.JWT_ALGORITHM],
             )
             return payload.get("sub")
         except jwt.InvalidTokenError:

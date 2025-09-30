@@ -9,6 +9,7 @@ from app.schemas import ErrorResponse
 
 async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
     """Handler for FastAPI HTTP exceptions"""
+    logger.error(f"HTTP exception: {exc}")
 
     return JSONResponse(
         status_code=exc.status_code,

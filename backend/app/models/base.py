@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 from sqlmodel import SQLModel, Field
 
-import uuid
+from app.utils import generate_uuid
 
 
 def updated_at_field_factory():
@@ -11,7 +11,7 @@ def updated_at_field_factory():
 
 class BaseModel(SQLModel):
     id: str = Field(
-        default_factory=lambda: str(uuid.uuid4()),
+        default_factory=lambda: generate_uuid(),
         primary_key=True,
         index=True,
         nullable=False,

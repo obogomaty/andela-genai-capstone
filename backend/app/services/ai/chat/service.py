@@ -15,12 +15,11 @@ from fastapi import BackgroundTasks
 
 from loguru import logger
 from app.config import AppSettings
-from app.models import AITokenTracker
 from app.repositories import CourseRepository, DocumentRepository, AITokenTrackerRepository
 from app.services.ai.common import get_vector_store
 from app.services.ai.chat.prompts import get_system_prompt
 from app.services.ai.chat.tools import create_study_notes_inventory_tool
-from app.services.ai.utils import TokenUsage, TokenUsageCallback
+from app.services.ai.utils import TokenUsageCallback, TokenUsageTrackerMixin
 
 from app.telemetry.metrics import record_ai_request
 from app.telemetry.tracing import trace_ai_operation, add_llm_span_attributes
@@ -46,7 +45,7 @@ def format_documents(documents):
 
 
 @final
-class ChatService:
+class ChatService(TokenUsageTrackerMixin):
     def __init__(
         self,
         *,
@@ -158,21 +157,3 @@ class ChatService:
 
         return resp["output"]
         # return await agent1.ainvoke(message, verbose=True, config={"configurable": {"session_id": session_id}})
-
-    async def track_token_usage(
-        self,
-        user_id: str,
-        course_id: str,
-        session_id: str,
-        model_name: str,
-        token_usage: TokenUsage,
-    ):
-        tracker = AITokenTracker(
-            user_id=user_id,
-            course_id=course_id,
-            session_id=session_id,
-            model=model_name,
-            **token_usage.model_dump(),
-        )
-        await self.token_tracker_repo.create(tracker)
-        logger.debug(await self.token_tracker_repo.get_total_tokens_this_month(user_id))

@@ -1,4 +1,3 @@
-import uuid
 from datetime import datetime
 from pathlib import Path
 from fastapi import UploadFile, HTTPException, BackgroundTasks
@@ -9,8 +8,9 @@ from app.models import Document
 from app.models.document import DocumentStatus
 from app.repositories import CourseRepository, DocumentRepository
 from app.config import AppSettings
-from app.utils import compute_file_hash
+from app.utils import compute_file_hash, generate_uuid
 from app import tasks
+from .kv_store import Store
 
 
 class DocumentService:
@@ -19,11 +19,13 @@ class DocumentService:
         settings: AppSettings,
         course_repo: CourseRepository,
         document_repo: DocumentRepository,
+        store: Store,
     ):
         self.settings = settings
         self.course_repo = course_repo
         self.document_repo = document_repo
         self.upload_dir = settings.upload.DIR
+        self.store = store
 
     def _validate_file(self, file: UploadFile) -> None:
         """Validate uploaded file"""
@@ -61,7 +63,7 @@ class DocumentService:
         """Generate unique filename with timestamp and UUID"""
         file_extension = Path(original_filename).suffix
         timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
-        return f"{timestamp}-{uuid.uuid4()}{file_extension}"
+        return f"{timestamp}-{generate_uuid()}{file_extension}"
 
     async def _save_file_to_disk(self, file: UploadFile, file_path: Path) -> bytes:
         """Save uploaded file to disk and return content"""
@@ -186,3 +188,23 @@ class DocumentService:
     async def get_course_documents(self, course_id: str) -> list[Document]:
         """Get all documents for a course"""
         return await self.document_repo.get_by_course_id(course_id)
+
+    async def get_documents_contents(self, course_id: str, document_ids: list[str]) -> list[str]:
+        """Get specified documents or all course documents contents"""
+        if document_ids:
+            logger.info(
+                "Fetching documents contents by document ids", course_id=course_id, ids=document_ids
+            )
+            documents = await self.document_repo.get_by_ids_for_course(course_id, document_ids)
+        else:
+            logger.info("Fetching documents contents by course")
+            documents = await self.document_repo.get_by_course_id(course_id)
+
+        contents = []
+        for index, doc in enumerate(documents):
+            logger.debug(
+                f"Retrieved parent chunks ids for doc {index}/{len(documents)}: {doc.parent_chunk_ids}"
+            )
+            contents.extend(await self.store.amget(doc.parent_chunk_ids))
+
+        return contents

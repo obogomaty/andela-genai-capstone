@@ -4,6 +4,7 @@ from app.services.document_service import DocumentService
 from app.services.flashcard_service import FlashcardService
 from app.services.health_service import HealthService
 from app.services.user_service import UserService
+from app.services.kv_store import KeyValStoreService
 
 __all__ = [
     "AuthService",
@@ -12,4 +13,5 @@ __all__ = [
     "FlashcardService",
     "HealthService",
     "UserService",
+    "KeyValStoreService",
 ]

@@ -1,12 +1,12 @@
-from typing import Annotated
+from typing import Annotated, List
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, status, Query, Path
 from pydantic import BaseModel, Field
 
 from app.models import User
-from app.dependencies import get_current_user, get_flashcard_service
+from app.dependencies import get_current_user, get_flashcard_service, get_flashcard_generator
 from app.services import FlashcardService
-
+from app.services.ai.flashcard.service import FlashcardGenerator
 
 router = APIRouter(tags=["flashcards"])
 
@@ -24,7 +24,7 @@ class FlashcardResponse(BaseModel):
 
 
 @router.post("/courses/{id}/flashcards", response_model=FlashcardResponse)
-async def create_flashcard(
+async def ge_flashcard(
     id: str,
     data: FlashcardCreate,
     current_user: Annotated[User, Depends(get_current_user)],
@@ -79,4 +79,32 @@ async def delete_flashcard(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Flashcard not found",
+        )
+
+
+@router.post("/courses/{id}/generate_flashcards", summary="Generate flashcards for a course")
+async def generate_flashcard(
+    id: Annotated[str, Path(..., min_length=1, max_length=36, description="Course ID")],
+    current_user: Annotated[User, Depends(get_current_user)],
+    # flashcard_service: Annotated[FlashcardService, Depends(get_flashcard_service)],
+    background_tasks: BackgroundTasks,
+    generator: Annotated[FlashcardGenerator, Depends(get_flashcard_generator)],
+    document_ids: Annotated[
+        List[str], Query(..., description="Optional list of document IDs", max_length=10)
+    ] = [],
+):
+    try:
+        response = await generator.generate(
+            user_id=current_user.id,
+            course_id=id,
+            document_ids=document_ids,
+            background_tasks=background_tasks,
+        )
+        return response
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e),
         )
