@@ -15,11 +15,14 @@ from fastapi import BackgroundTasks
 
 from loguru import logger
 from app.config import AppSettings
+from app.utils import clean_input
 from app.repositories import CourseRepository, DocumentRepository, AITokenTrackerRepository
 from app.services.ai.common import get_vector_store
 from app.services.ai.chat.prompts import get_system_prompt
 from app.services.ai.chat.tools import create_study_notes_inventory_tool
 from app.services.ai.utils import TokenUsageCallback, TokenUsageTrackerMixin
+from app.services.ai.prompt_injection_firewall import PromptInjectionFirewall
+from app.services.ai.exceptions import PromptInjectionException
 
 from app.telemetry.metrics import record_ai_request
 from app.telemetry.tracing import trace_ai_operation, add_llm_span_attributes
@@ -54,6 +57,7 @@ class ChatService(TokenUsageTrackerMixin):
         course_repo: CourseRepository,
         document_repo: DocumentRepository,
         token_tracker_repo: AITokenTrackerRepository,
+        prompt_injection_firewall: PromptInjectionFirewall,
     ):
         self.settings = settings
         self.course_repo = course_repo
@@ -61,11 +65,22 @@ class ChatService(TokenUsageTrackerMixin):
         self.token_tracker_repo = token_tracker_repo
         self.llm = chat_model
         self.vector_store = get_vector_store(settings)
+        self.prompt_injection_firewall = prompt_injection_firewall
 
     async def chat_v2(
         self, user_id: str, course_id: str, message: str, background_tasks: BackgroundTasks
     ) -> str:
         """Chat with course documents using RAG"""
+        processed_message = clean_input(message)
+        is_safe = self.prompt_injection_firewall.check(processed_message)
+        if not is_safe:
+            logger.warning(
+                "Prompt injection detected", user_id=user_id, course_id=course_id, message=message
+            )
+            raise PromptInjectionException(
+                "Potential prompt injection detected. If you believe this is a mistake, please contact support."
+            )
+
         # Verify course ownership
         course = await self.course_repo.get_by_id_and_user(course_id, user_id)
         if not course:
@@ -127,7 +142,7 @@ class ChatService(TokenUsageTrackerMixin):
             },
         ) as span:
             resp = await agent_with_history.ainvoke(
-                {"question": message},
+                {"question": processed_message},
                 verbose=True,
                 config={"configurable": {"session_id": session_id}, "callbacks": [callback]},
             )

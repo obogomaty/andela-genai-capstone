@@ -28,6 +28,7 @@ from app.services import (
 from app.services.ai.chat.service import ChatService
 from app.services.ai.flashcard.service import FlashcardGenerator
 from app.services.ai.common import get_llm as create_chat_model
+from app.services.ai import PromptInjectionFirewall
 from app.database import get_session
 
 from langchain_core.stores import BaseStore
@@ -125,6 +126,12 @@ def get_chat_model(
     return create_chat_model(settings)
 
 
+def get_prompt_injection_firewall(
+    settings: Annotated[AppSettings, Depends(get_settings)],
+) -> PromptInjectionFirewall:
+    return PromptInjectionFirewall(settings)
+
+
 def get_chat_service(
     settings: Annotated[AppSettings, Depends(get_settings)],
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
@@ -133,6 +140,9 @@ def get_chat_service(
     token_tracker_repo: Annotated[
         AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
     ],
+    prompt_injection_firewall: Annotated[
+        PromptInjectionFirewall, Depends(get_prompt_injection_firewall)
+    ],
 ) -> ChatService:
     return ChatService(
         settings=settings,
@@ -140,6 +150,7 @@ def get_chat_service(
         course_repo=course_repo,
         document_repo=document_repo,
         token_tracker_repo=token_tracker_repo,
+        prompt_injection_firewall=prompt_injection_firewall,
     )
 
 
