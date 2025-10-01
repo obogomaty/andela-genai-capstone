@@ -42,6 +42,8 @@ export function LoginForm() {
                         name="email"
                         placeholder="user@example.com"
                         defaultValue={formState?.formData?.email ?? ""}
+                        autoFocus
+                        aria-label='email'
                         required
                     />
                     {zodErrors && <p className="text-red-500">{zodErrors}</p>}
@@ -54,10 +56,10 @@ export function LoginForm() {
                 {successMessage && (
                     <div>
                         <p className="text-green-500">{successMessage}</p>
-                        <p className="text-green-500">
+                        <p className="text-orange-500">
                             {" "}
                             <Link href={`/auth/verify?token=${token}`}>
-                                Verify Token
+                                Click to Verify Token
                             </Link>
                         </p>
                     </div>

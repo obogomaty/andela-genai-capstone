@@ -34,14 +34,7 @@ npm run format   # Run Prettier to format code
 
 ```
 
-## 🛠️ Troubleshooting
+### Auth Routes
 
-### Import {cn} issue
 
-![alt text](image.png)
-
-Kindly run the below command to resolve that issue
-
-```sh
-npx shadcn@latest init
-``` 
+- Login: /auth/login

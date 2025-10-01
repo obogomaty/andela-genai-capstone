@@ -42,7 +42,7 @@ const VerifyToken = ({ token }: tokenProp) => {
         <div className="flex flex-col gap-6 my-20">
             <div className="flex flex-col items-center text-center">
                 <h1 className="text-2xl font-bold mb-1">
-                    Logging in to STUDY NOTE
+                    Logging in to STUDYNOTE AI
                 </h1>
                 <p className="text-muted-foreground text-balance"></p>
             </div>
