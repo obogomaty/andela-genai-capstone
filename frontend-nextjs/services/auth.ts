@@ -1,3 +1,4 @@
+import { fetchAPI, FetchAPIOptions } from "@/utils/fetch-api";
 import { getAPIURL } from "@/utils/get-api-url";
 
 const BASE_URL = getAPIURL();
@@ -25,4 +26,15 @@ export async function loginService(email: string) {
     } catch (error) {
         console.error("Auth Login Service Error:", error);
     }
+}
+
+export async function verifyService(token: string) {
+    const url = new URL("/v1/auth/verify", BASE_URL);
+
+    const options: FetchAPIOptions = {
+        method: "POST",
+        body: { token },
+    };
+
+    return await fetchAPI(url.href, options);
 }
