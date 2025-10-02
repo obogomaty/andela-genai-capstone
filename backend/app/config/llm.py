@@ -2,7 +2,7 @@ from typing import Annotated
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from app.enums import LLMProvider
+from app.enums import LLMProvider, LLMPromptInjectionDefence
 from .utils import validate_required_fields
 
 
@@ -10,6 +10,10 @@ class LLMSettings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     PROVIDER: Annotated[LLMProvider, Field(default=LLMProvider.OLLAMA, alias="LLM_PROVIDER")]
+    PROMPT_INJECTION_DEFENCE: Annotated[
+        LLMPromptInjectionDefence,
+        Field(default=LLMPromptInjectionDefence.BASIC, alias="LLM_PROMPT_INJECTION_DEFENCE"),
+    ]
 
     # TEMPERATURE: Annotated[float, Field(default=0.7, ge=0.0, le=2.0)]
     # MAX_TOKENS: Annotated[int, Field(default=1000, ge=1)]

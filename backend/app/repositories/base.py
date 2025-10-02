@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, Generic, TypeVar, Type, Sequence, override
+from typing import Any, Generic, TypeVar, Type, Sequence, override, List
 
 from sqlmodel import SQLModel, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,6 +26,10 @@ class Repository(ABC, Generic[T]):
 
     @abstractmethod
     async def list(self, skip: int = 0, limit: int = 100) -> Sequence[T]:
+        pass
+
+    @abstractmethod
+    async def get_by_ids(self, ids: List[str]) -> Sequence[T]:
         pass
 
 
@@ -71,5 +75,11 @@ class GenericRepository(Repository[T]):
     @override
     async def list(self, skip: int = 0, limit: int = 100) -> Sequence[T]:
         statement = select(self.model).offset(skip).limit(limit)
+        result = await self.session.execute(statement)
+        return result.scalars().all()
+
+    @override
+    async def get_by_ids(self, ids: List[str]) -> Sequence[T]:
+        statement = select(self.model).where(self.model.id.in_(ids))
         result = await self.session.execute(statement)
         return result.scalars().all()

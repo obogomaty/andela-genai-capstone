@@ -1,14 +1,21 @@
-import hashlib
-
-from fastapi import UploadFile
+from uuid import uuid4
 
 
-def compute_file_hash(file: UploadFile, algo: str = "sha256", chunk_size: int = 4096):
-    """Compute hash of an uploaded file-like object."""
-    h = hashlib.new(algo)
-    _ = file.file.seek(0)
-    while chunk := file.file.read(chunk_size):
-        h.update(chunk)
-    _ = file.file.seek(0)
+from .file import compute_file_hash
+from .input_cleanup import clean_input
+from .prompt_injection_defence import (
+    basic_prompt_injection_detection,
+    advanced_prompt_injection_detection,
+)
 
-    return h.hexdigest()
+__all__ = [
+    "clean_input",
+    "compute_file_hash",
+    "generate_uuid",
+    "basic_prompt_injection_detection",
+    "advanced_prompt_injection_detection",
+]
+
+
+def generate_uuid():
+    return str(uuid4())

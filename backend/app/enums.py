@@ -23,6 +23,12 @@ class LLMProvider(StrEnum):
     GOOGLE = "google"
 
 
+class LLMPromptInjectionDefence(StrEnum):
+    NONE = "none"
+    BASIC = "basic"
+    ADVANCED = "advanced"
+
+
 class SubscriptionPlan(StrEnum):
     FREE = "free"
     BASIC = "basic"

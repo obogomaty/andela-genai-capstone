@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+
 from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -41,3 +43,10 @@ class DocumentRepository(GenericRepository[Document]):
         )
         result = await self.session.execute(statement)
         return result.scalar_one_or_none()
+
+    async def get_by_ids_for_course(self, course_id: str, ids: list[str]) -> Sequence[Document]:
+        statement = (
+            select(Document).where(Document.course_id == course_id).where(Document.id.in_(ids))
+        )
+        result = await self.session.execute(statement)
+        return result.scalars().all()

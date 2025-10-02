@@ -123,33 +123,7 @@ study-notes-ai/
 
 ## 🛠️ Troubleshooting
 
-### Database Issues
-
-For missing table column(s), or other related issues, you can drop the related table(s). NOTE: No migration files yet.
-
-#### Drop the table(s)
-
-> Assumption: **SQLite** client installed.
-
-```sh
-sqlite3 ./data/db.sqlite3
-```
-
-```sql
-DROP TABLE <table_name>;
-```
-
-#### Drop the database
-
-You can alternatively delete the entire database in `data/db.sqlite3` and restart the backend.
-
-### Missing Dependencies
-
-Run `uv sync --all-packages`
-
-### Missing environment variables
-
-Check the `.env.example` file for the respective app
+Having issues? Head over to [troubleshooting.md](docs/troubleshooting.md).
 
 ### React Frontend Issues
 
@@ -190,4 +164,3 @@ Follow this step-by-step guide to install and run Ollama on Linux. The guide inc
 - Run a quick test to verify it’s working
 
  See the full guide here: [Running Ollama Locally](guides/running-ollama.md)
-

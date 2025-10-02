@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from app.models import User
 from app.dependencies import get_current_user, get_chat_service
 from app.services.ai.chat.service import ChatService
-
+from app.services.ai.exceptions import PromptInjectionException
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -36,6 +36,8 @@ async def chat(
             background_tasks=background_tasks,
         )
         return ChatResponse(response=response)
+    except PromptInjectionException as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except Exception as e:

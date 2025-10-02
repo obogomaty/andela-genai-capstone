@@ -23,10 +23,19 @@ from app.services import (
     FlashcardService,
     HealthService,
     UserService,
+    KeyValStoreService,
 )
 from app.services.ai.chat.service import ChatService
+from app.services.ai.flashcard.service import FlashcardGenerator
 from app.services.ai.common import get_llm as create_chat_model
+from app.services.ai import PromptInjectionFirewall
 from app.database import get_session
+
+from langchain_core.stores import BaseStore
+
+
+def get_kv_store(settings: Annotated[AppSettings, Depends(get_settings)]) -> BaseStore[str, bytes]:
+    return KeyValStoreService(settings).get_store()
 
 
 def get_user_repository(
@@ -91,8 +100,9 @@ def get_document_service(
     course_repository: Annotated[CourseRepository, Depends(get_course_repository)],
     document_repository: Annotated[DocumentRepository, Depends(get_document_repository)],
     settings: Annotated[AppSettings, Depends(get_settings)],
+    kv_store: Annotated[BaseStore[str, bytes], Depends(get_kv_store)],
 ) -> DocumentService:
-    return DocumentService(settings, course_repository, document_repository)
+    return DocumentService(settings, course_repository, document_repository, kv_store)
 
 
 def get_flashcard_service(
@@ -116,6 +126,12 @@ def get_chat_model(
     return create_chat_model(settings)
 
 
+def get_prompt_injection_firewall(
+    settings: Annotated[AppSettings, Depends(get_settings)],
+) -> PromptInjectionFirewall:
+    return PromptInjectionFirewall(settings)
+
+
 def get_chat_service(
     settings: Annotated[AppSettings, Depends(get_settings)],
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
@@ -124,12 +140,38 @@ def get_chat_service(
     token_tracker_repo: Annotated[
         AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
     ],
+    prompt_injection_firewall: Annotated[
+        PromptInjectionFirewall, Depends(get_prompt_injection_firewall)
+    ],
 ) -> ChatService:
     return ChatService(
         settings=settings,
         chat_model=chat_model,
         course_repo=course_repo,
         document_repo=document_repo,
+        token_tracker_repo=token_tracker_repo,
+        prompt_injection_firewall=prompt_injection_firewall,
+    )
+
+
+def get_flashcard_generator(
+    settings: Annotated[AppSettings, Depends(get_settings)],
+    course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
+    # document_repo: Annotated[DocumentRepository, Depends(get_document_repository)],
+    chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
+    document_service: Annotated[DocumentService, Depends(get_document_service)],
+    flashcard_repo: Annotated[FlashcardRepository, Depends(get_flashcard_repository)],
+    token_tracker_repo: Annotated[
+        AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
+    ],
+) -> FlashcardGenerator:
+    return FlashcardGenerator(
+        settings=settings,
+        chat_model=chat_model,
+        course_repo=course_repo,
+        flashcard_repo=flashcard_repo,
+        document_service=document_service,
+        # document_repo=document_repo,
         token_tracker_repo=token_tracker_repo,
     )
 
