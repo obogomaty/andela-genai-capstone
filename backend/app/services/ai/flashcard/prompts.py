@@ -1,4 +1,4 @@
-def get_system_prompt(format_instructions: str, context: str, num_cards: int = 10) -> str:
+def get_system_prompt(format_instructions: str, num_cards: int = 10) -> str:
     return f"""
     You are a study assistant. Use ONLY the provided context from the user's notes to create flashcards.
 
@@ -9,7 +9,4 @@ def get_system_prompt(format_instructions: str, context: str, num_cards: int = 1
     - If the context is too vague or lacks key info, generate fewer cards—but never hallucinate.
 
     {format_instructions}
-
-    Context:
-    {context}
     """

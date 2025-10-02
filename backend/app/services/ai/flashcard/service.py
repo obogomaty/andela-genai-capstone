@@ -5,7 +5,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable
 from langchain_core.output_parsers import PydanticOutputParser
-from langchain_core.messages import SystemMessage
+from langchain_core.messages import SystemMessage, HumanMessage
 from pydantic import BaseModel, Field
 from pydantic.json_schema import SkipJsonSchema
 
@@ -168,11 +168,12 @@ class FlashcardGenerator(TokenUsageTrackerMixin):
 
     def build_chain(self, context: str) -> Runnable[dict[str, Any], FlashcardDeck]:
         parser = PydanticOutputParser(pydantic_object=FlashcardDeck)
-        system_prompt = get_system_prompt(parser.get_format_instructions(), context)
+        system_prompt = get_system_prompt(parser.get_format_instructions(), 10)
 
         prompt = ChatPromptTemplate(
             [
                 SystemMessage(content=system_prompt),
+                HumanMessage(content=f"Generate flashcards for the following context:\n{context}"),
             ]
         )
 
