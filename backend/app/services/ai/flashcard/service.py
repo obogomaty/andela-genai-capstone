@@ -1,4 +1,4 @@
-from typing import final, Any, override, List
+from typing import final, Any, override
 from time import time
 
 from langchain_core.language_models import BaseChatModel
@@ -6,6 +6,8 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.messages import SystemMessage, HumanMessage
+from langchain_core.documents import Document as LangchainDocument
+
 from pydantic import BaseModel, Field
 from pydantic.json_schema import SkipJsonSchema
 
@@ -94,7 +96,7 @@ class FlashcardGenerator(TokenUsageTrackerMixin):
         self,
         user_id: str,
         course_id: str,
-        document_ids: List[str],
+        document_ids: list[str],
         background_tasks: BackgroundTasks,
     ) -> FlashcardDeck:
         logger.info(f"Generating flashcards for course {course_id} for user {user_id}")
@@ -181,10 +183,18 @@ class FlashcardGenerator(TokenUsageTrackerMixin):
 
     async def get_context(self, course_id: str, document_ids: list[str]) -> str:
         # TODO: Think of the context window size, a batching strategy could be helpful here
-        contents = await self.document_service.get_documents_contents(course_id, document_ids)
+        contents: list[LangchainDocument] = await self.document_service.get_documents_contents(
+            course_id, document_ids
+        )
         if not contents:
             return ""
-        return "\n\n".join([str(content) for content in contents if content])
+        return "\n\n".join(
+            [
+                f"Content:\n{content.page_content}\nSource: {content.metadata.get('source', '')}"
+                for content in contents
+                if content
+            ]
+        )
 
     async def save_flashcards(
         self,

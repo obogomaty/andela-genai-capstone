@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { useRouter } from "next/navigation";
+import { redirect } from "next/navigation";
 
 import Loader from "../common/Loader";
 import { Input } from "../ui/input";
@@ -21,7 +21,6 @@ type tokenProp = {
 };
 
 const VerifyToken = ({ token }: tokenProp) => {
-    const router = useRouter();
     const [formState, formAction] = useActionState(
         verifyTokenAction,
         INITIAL_STATE
@@ -35,7 +34,7 @@ const VerifyToken = ({ token }: tokenProp) => {
     if (successMessage?.token_type) {
         localStorage.setItem("access_token", successMessage.access_token);
 
-        router.push("/course");
+        redirect("/course");
     }
 
     return (

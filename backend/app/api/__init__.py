@@ -1,5 +1,6 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, APIRouter
 from prometheus_client import make_asgi_app
+
 from app.config import AppSettings
 
 from .v1 import auth, users, educational_levels, documents, courses, flashcards, vectorstore, chat
@@ -7,16 +8,23 @@ from . import health, config, metrics
 
 
 def register_routes(app: FastAPI, settings: AppSettings):
-    app.include_router(auth.router, prefix=f"{settings.API_PREFIX}/v1")
-    app.include_router(users.router, prefix=f"{settings.API_PREFIX}/v1")
-    app.include_router(educational_levels.router, prefix=f"{settings.API_PREFIX}/v1")
-    app.include_router(documents.router, prefix=f"{settings.API_PREFIX}/v1")
-    app.include_router(courses.router, prefix=f"{settings.API_PREFIX}/v1")
-    app.include_router(flashcards.router, prefix=f"{settings.API_PREFIX}/v1")
-    app.include_router(vectorstore.router, prefix=f"{settings.API_PREFIX}/v1")
-    app.include_router(config.router, prefix=f"{settings.API_PREFIX}")
-    app.include_router(health.router, prefix=f"{settings.API_PREFIX}")
-    app.include_router(chat.router, prefix=f"{settings.API_PREFIX}/v1")
-    app.include_router(metrics.router)
+    v1 = APIRouter(prefix=f"{settings.API_PREFIX}/v1")
+    unversioned = APIRouter()
+
+    v1.include_router(auth.router)
+    v1.include_router(users.router)
+    v1.include_router(educational_levels.router)
+    v1.include_router(documents.router)
+    v1.include_router(courses.router)
+    v1.include_router(flashcards.router)
+    v1.include_router(vectorstore.router)
+    v1.include_router(chat.router)
+
+    unversioned.include_router(config.router)
+    unversioned.include_router(health.router)
+    unversioned.include_router(metrics.router)
+
+    app.include_router(v1)
+    app.include_router(unversioned)
 
     app.mount("/metrics/", make_asgi_app())

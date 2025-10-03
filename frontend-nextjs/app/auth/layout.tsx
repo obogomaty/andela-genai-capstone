@@ -19,6 +19,7 @@ const layout = ({
                                     height={1000}
                                     src="/auth-login.jpg"
                                     alt="Image"
+                                    priority={true}
                                     className="absolute inset-0 h-full w-full object-cover"
                                 />
                             </div>

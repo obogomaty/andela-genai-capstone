@@ -136,6 +136,7 @@ def get_chat_service(
     settings: Annotated[AppSettings, Depends(get_settings)],
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
     document_repo: Annotated[DocumentRepository, Depends(get_document_repository)],
+    document_service: Annotated[DocumentService, Depends(get_document_service)],
     chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
     token_tracker_repo: Annotated[
         AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
@@ -143,14 +144,17 @@ def get_chat_service(
     prompt_injection_firewall: Annotated[
         PromptInjectionFirewall, Depends(get_prompt_injection_firewall)
     ],
+    kv_store: Annotated[BaseStore[str, bytes], Depends(get_kv_store)],
 ) -> ChatService:
     return ChatService(
         settings=settings,
         chat_model=chat_model,
         course_repo=course_repo,
         document_repo=document_repo,
+        document_service=document_service,
         token_tracker_repo=token_tracker_repo,
         prompt_injection_firewall=prompt_injection_firewall,
+        kv_store=kv_store,
     )
 
 
