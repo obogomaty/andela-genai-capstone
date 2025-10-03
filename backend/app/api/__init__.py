@@ -3,7 +3,17 @@ from prometheus_client import make_asgi_app
 
 from app.config import AppSettings
 
-from .v1 import auth, users, educational_levels, documents, courses, flashcards, vectorstore, chat
+from .v1 import (
+    auth,
+    users,
+    educational_levels,
+    documents,
+    courses,
+    flashcards,
+    vectorstore,
+    chat,
+    learning_activities,
+)
 from . import health, config, metrics
 
 
@@ -19,6 +29,7 @@ def register_routes(app: FastAPI, settings: AppSettings):
     v1.include_router(flashcards.router)
     v1.include_router(vectorstore.router)
     v1.include_router(chat.router)
+    v1.include_router(learning_activities.router)
 
     unversioned.include_router(config.router)
     unversioned.include_router(health.router)

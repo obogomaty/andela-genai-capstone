@@ -40,3 +40,13 @@ class DocumentStatus(StrEnum):
     PROCESSING = "processing"
     COMPLETED = "completed"
     FAILED = "failed"
+
+
+class LearningActivityType(StrEnum):
+    FLASHCARD = "flashcard"
+    QUIZ = "quiz"
+
+
+class ActivityCreator(StrEnum):
+    USER = "user"
+    AI = "ai"

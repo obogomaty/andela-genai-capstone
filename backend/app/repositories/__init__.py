@@ -2,14 +2,20 @@ from .users import UserRepository
 from .auth_tokens import AuthTokenRepository
 from .courses import CourseRepository
 from .documents import DocumentRepository
-from .flashcards import FlashcardRepository
 from .ai_token_trackers import AITokenTrackerRepository
+
+from .learning.activity import ActivityRepository as LearningActivityRepository
+from .learning.reviews import ReviewRepository as LearningReviewRepository
+from .learning.states import StateRepository as LearningStateRepository
+
 
 __all__ = [
     "UserRepository",
     "AuthTokenRepository",
     "CourseRepository",
     "DocumentRepository",
-    "FlashcardRepository",
     "AITokenTrackerRepository",
+    "LearningActivityRepository",
+    "LearningReviewRepository",
+    "LearningStateRepository",
 ]

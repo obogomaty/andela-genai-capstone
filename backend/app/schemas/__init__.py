@@ -1,10 +1,15 @@
-from typing import Any, Optional
+from typing import Any
 from pydantic import BaseModel, Field
+
+from .learning import Flashcard, FlashcardDeck
+
+
+__all__ = ["Flashcard", "FlashcardDeck"]
 
 
 class ErrorResponse(BaseModel):
     """A consistent model for all API error responses."""
 
-    code: Optional[str] = Field(None, description="Optional error code")
+    code: str | None = Field(None, description="Optional error code")
     message: str
-    details: Optional[Any] = None
+    details: Any | None = None

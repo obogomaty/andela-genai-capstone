@@ -4,7 +4,7 @@ def get_system_prompt(format_instructions: str, num_cards: int = 10) -> str:
 
     Instructions:
     - Generate up to {num_cards} high-quality flashcards.
-    - Each flashcard must be based strictly on the context below—do not invent facts.
+    - Each flashcard must be based strictly on the context below — do not invent facts.
     - Keep fronts as clear questions or terms; backs as short, accurate answers.
     - If the context is too vague or lacks key info, generate fewer cards—but never hallucinate.
 

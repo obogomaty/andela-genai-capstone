@@ -1,4 +1,4 @@
-from typing import final, Any, override
+from typing import final, Any
 from time import time
 
 from langchain_core.language_models import BaseChatModel
@@ -8,69 +8,26 @@ from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_core.documents import Document as LangchainDocument
 
-from pydantic import BaseModel, Field
-from pydantic.json_schema import SkipJsonSchema
 
 from fastapi import BackgroundTasks
 
 from loguru import logger
 from app.config import AppSettings
-from app.utils import generate_uuid
-from app.models import Flashcard as ModelFlashcard
-from app.repositories import CourseRepository, AITokenTrackerRepository, FlashcardRepository
+from app.models import LearningActivity
+from app.repositories import (
+    CourseRepository,
+    AITokenTrackerRepository,
+    LearningActivityRepository,
+)
 from app.services import DocumentService
 from app.services.ai.utils import TokenUsageCallback, TokenUsageTrackerMixin
 from app.database import async_session
-
+from app.enums import LearningActivityType
+from app.schemas import FlashcardDeck
 from app.telemetry.metrics import record_ai_request
 from app.telemetry.tracing import trace_ai_operation, add_llm_span_attributes
 
 from .prompts import get_system_prompt
-
-from enum import StrEnum
-
-
-class Difficulty(StrEnum):
-    EASY = "easy"
-    MEDIUM = "medium"
-    HARD = "hard"
-
-
-class Flashcard(BaseModel):
-    question: str | None = Field(None, description="The question of the flashcard")
-    answer: str | None = Field(None, description="The answer to the flashcard")
-    difficulty: Difficulty | None = Field(None, description="The difficulty level of the flashcard")
-    topic: str | None = Field(None, description="An optional topic of the flashcard")
-    id: SkipJsonSchema[str | None] = Field(
-        None, description="Flashcard ID passed on to the persistence layer"
-    )
-
-    @override
-    def model_post_init(
-        self,
-        context: Any,
-    ) -> None:
-        logger.debug("Create id for flashcard", question=self.question)
-        self.id = generate_uuid()
-
-    def to_model(self, user_id: str, course_id: str) -> ModelFlashcard | None:
-        if self.question is None or self.answer is None:
-            logger.info("Flashcard is missing question or answer", card=self)
-            return None
-
-        return ModelFlashcard(
-            id=self.id,
-            user_id=user_id,
-            course_id=course_id,
-            question=self.question,
-            answer=self.answer,
-            difficulty=self.difficulty,
-            topic=self.topic,
-        )
-
-
-class FlashcardDeck(BaseModel):
-    cards: list[Flashcard]
 
 
 @final
@@ -81,13 +38,11 @@ class FlashcardGenerator(TokenUsageTrackerMixin):
         settings: AppSettings,
         chat_model: BaseChatModel,
         course_repo: CourseRepository,
-        flashcard_repo: FlashcardRepository,
         document_service: DocumentService,
         token_tracker_repo: AITokenTrackerRepository,
     ):
         self.settings = settings
         self.course_repo = course_repo
-        self.flashcard_repo = flashcard_repo
         self.token_tracker_repo = token_tracker_repo
         self.document_service = document_service
         self.llm = chat_model
@@ -170,12 +125,16 @@ class FlashcardGenerator(TokenUsageTrackerMixin):
 
     def build_chain(self, context: str) -> Runnable[dict[str, Any], FlashcardDeck]:
         parser = PydanticOutputParser(pydantic_object=FlashcardDeck)
-        system_prompt = get_system_prompt(parser.get_format_instructions(), 10)
+        num_cards = 1
+        system_prompt = get_system_prompt(parser.get_format_instructions(), num_cards)
 
+        logger.debug(f"System prompt: {system_prompt}")
         prompt = ChatPromptTemplate(
             [
                 SystemMessage(content=system_prompt),
-                HumanMessage(content=f"Generate flashcards for the following context:\n{context}"),
+                HumanMessage(
+                    content=f"Generate {num_cards} flashcards for the following context:\n{context}"
+                ),
             ]
         )
 
@@ -203,14 +162,19 @@ class FlashcardGenerator(TokenUsageTrackerMixin):
         deck: FlashcardDeck,
     ):
         async with async_session() as session:
-            repo = FlashcardRepository(session)
+            repo = LearningActivityRepository(session)
             for card in deck.cards:
                 try:
-                    model = card.to_model(user_id, course_id)
-
-                    if model is None:
+                    if not card.is_valid():
                         continue
 
-                    await repo.create(model)
+                    e = LearningActivity(
+                        id=card.id,
+                        user_id=user_id,
+                        course_id=course_id,
+                        type=LearningActivityType.FLASHCARD,
+                        content=card.model_dump(exclude=["id"]),
+                    )
+                    await repo.create(e)
                 except Exception as e:
                     logger.error(f"Failed to create flashcard: {e}")

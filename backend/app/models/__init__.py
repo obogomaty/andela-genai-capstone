@@ -3,9 +3,13 @@ from .user import User
 from .auth_token import AuthToken
 from .document import Document
 from .base import BaseModel
-from .flashcard import Flashcard
 from .course import Course
 from .ai_token_tracker import AITokenTracker
+
+from .learning.collection import Collection as LearningActivityCollection
+from .learning.activity import Activity as LearningActivity
+from .learning.state import State as LearningActivityState
+from .learning.review import Review as LearningActivityReview
 
 __all__ = [
     "User",
@@ -13,6 +17,9 @@ __all__ = [
     "Course",
     "Document",
     "BaseModel",
-    "Flashcard",
     "AITokenTracker",
+    "LearningActivityCollection",
+    "LearningActivity",
+    "LearningActivityState",
+    "LearningActivityReview",
 ]

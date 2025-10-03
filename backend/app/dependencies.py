@@ -13,18 +13,21 @@ from app.repositories import (
     AuthTokenRepository,
     CourseRepository,
     DocumentRepository,
-    FlashcardRepository,
+    LearningActivityRepository,
+    LearningStateRepository,
+    LearningReviewRepository,
     AITokenTrackerRepository,
 )
 from app.services import (
     AuthService,
     CourseService,
     DocumentService,
-    FlashcardService,
     HealthService,
     UserService,
     KeyValStoreService,
+    LearningActivityService,
 )
+from app.services.adaptive_schedulers import create_scheduler
 from app.services.ai.chat.service import ChatService
 from app.services.ai.flashcard.service import FlashcardGenerator
 from app.services.ai.common import get_llm as create_chat_model
@@ -62,10 +65,22 @@ def get_document_repository(
     return DocumentRepository(db)
 
 
-def get_flashcard_repository(
+def get_learning_activity_repository(
     db: Annotated[AsyncSession, Depends(get_session)],
-) -> FlashcardRepository:
-    return FlashcardRepository(db)
+) -> LearningActivityRepository:
+    return LearningActivityRepository(db)
+
+
+def get_learning_state_repository(
+    db: Annotated[AsyncSession, Depends(get_session)],
+) -> LearningStateRepository:
+    return LearningStateRepository(db)
+
+
+def get_learning_review_repository(
+    db: Annotated[AsyncSession, Depends(get_session)],
+) -> LearningReviewRepository:
+    return LearningReviewRepository(db)
 
 
 def get_user_service(
@@ -105,12 +120,23 @@ def get_document_service(
     return DocumentService(settings, course_repository, document_repository, kv_store)
 
 
-def get_flashcard_service(
+def get_learning_activity_service(
     settings: Annotated[AppSettings, Depends(get_settings)],
-    flashcard_repo: Annotated[FlashcardRepository, Depends(get_flashcard_repository)],
+    learning_activity_repo: Annotated[
+        LearningActivityRepository, Depends(get_learning_activity_repository)
+    ],
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
-) -> FlashcardService:
-    return FlashcardService(settings, flashcard_repo, course_repo)
+    state_repo: Annotated[LearningStateRepository, Depends(get_learning_state_repository)],
+    review_repo: Annotated[LearningReviewRepository, Depends(get_learning_review_repository)],
+) -> LearningActivityService:
+    return LearningActivityService(
+        settings=settings,
+        activity_repo=learning_activity_repo,
+        course_repo=course_repo,
+        state_repo=state_repo,
+        review_repo=review_repo,
+        scheduler=create_scheduler(),
+    )
 
 
 def get_health_service(
@@ -161,10 +187,8 @@ def get_chat_service(
 def get_flashcard_generator(
     settings: Annotated[AppSettings, Depends(get_settings)],
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
-    # document_repo: Annotated[DocumentRepository, Depends(get_document_repository)],
     chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
     document_service: Annotated[DocumentService, Depends(get_document_service)],
-    flashcard_repo: Annotated[FlashcardRepository, Depends(get_flashcard_repository)],
     token_tracker_repo: Annotated[
         AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
     ],
@@ -173,9 +197,7 @@ def get_flashcard_generator(
         settings=settings,
         chat_model=chat_model,
         course_repo=course_repo,
-        flashcard_repo=flashcard_repo,
         document_service=document_service,
-        # document_repo=document_repo,
         token_tracker_repo=token_tracker_repo,
     )
 
