@@ -14,7 +14,7 @@ class CORSSettings(BaseSettings):
         env_file=".env", env_file_encoding="utf-8", extra="ignore", prefix="CORS_"
     )
 
-    ALLOW_ORIGINS: Annotated[list[str], Field(default=["http://localhost:8501"])]
+    ALLOW_ORIGINS: Annotated[list[str], Field(default=["http://localhost:3000"])]
     ALLOW_CREDENTIALS: Annotated[bool, Field(default=True)]
     ALLOW_HEADERS: Annotated[list[str], Field(default=["*"])]
     ALLOW_METHODS: Annotated[list[str], Field(default=["*"])]
