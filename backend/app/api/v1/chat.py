@@ -12,10 +12,15 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 
 
 class ChatRequest(BaseModel):
+    thread_id: str | None = Field(
+        None,
+        description="The ID of the chat thread. If not provided, a new thread will be created.",
+    )
     message: str = Field(..., min_length=1, max_length=1000)
 
 
 class ChatResponse(BaseModel):
+    thread_id: str
     response: str
 
 
@@ -29,13 +34,14 @@ async def chat(
 ):
     """Chat with course documents using AI"""
     try:
-        response = await chat_service.chat_v2(
+        thread_id, response = await chat_service.chat(
             user_id=current_user.id,
             course_id=course_id,
+            thread_id=data.thread_id or "",
             message=data.message,
             background_tasks=background_tasks,
         )
-        return ChatResponse(response=response)
+        return ChatResponse(thread_id=thread_id, response=response)
     except PromptInjectionException as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except ValueError as e:

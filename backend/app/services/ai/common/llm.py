@@ -4,6 +4,7 @@ from langchain_core.runnables.utils import AnyConfigurableField
 from langchain_ollama import ChatOllama
 from langchain_openai import ChatOpenAI
 from langchain_google_genai import ChatGoogleGenerativeAI
+# from langchain.globals import set_verbose, set_debug
 
 from app.logger import logger
 from app.config import AppSettings

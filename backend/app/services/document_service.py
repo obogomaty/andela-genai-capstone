@@ -3,13 +3,17 @@ from pathlib import Path
 from fastapi import UploadFile, HTTPException, BackgroundTasks
 import aiofiles
 
+from langchain_core.documents import Document as LangchainDocument
+
 from app.logger import logger
 from app.models import Document
 from app.models.document import DocumentStatus
 from app.repositories import CourseRepository, DocumentRepository
 from app.config import AppSettings
 from app.utils import compute_file_hash, generate_uuid
+from app.exceptions import FileValidationException
 from app import tasks
+
 from .kv_store import Store
 
 
@@ -35,8 +39,8 @@ class DocumentService:
             logger.warning(
                 f"File {file.filename} exceeds maximum size of {max_size.human_readable(False)}"
             )
-            raise HTTPException(
-                status_code=413,
+
+            raise FileValidationException(
                 detail=f"File too large. Maximum size is {max_size.human_readable(False)}",
             )
 
@@ -49,14 +53,18 @@ class DocumentService:
             "text/x-markdown",  # Some systems use this MIME type
         }
 
+        file_extension = file.filename.split(".")[-1].lower()
+
         is_acceptable_file = file.content_type in allowed_types or (
-            file.filename.split(".")[-1].lower() and file.content_type == "application/octet-stream"
+            file_extension in ["md", "mdx"] and file.content_type == "application/octet-stream"
         )
 
         if not is_acceptable_file:
-            logger.warning(f"Unsupported file: name {file.filename} type {file.content_type}")
-            raise HTTPException(
-                status_code=400, detail="Invalid file type. Allowed: PDF, TXT, DOC, DOCX, MD"
+            logger.warning(
+                f"Unsupported file: name {file.filename} type {file.content_type} file extension {file_extension}"
+            )
+            raise FileValidationException(
+                detail="Invalid file type. Allowed: PDF, TXT, DOC, DOCX, MD. You provided: {file_extension}"
             )
 
     def _generate_unique_filename(self, original_filename: str) -> str:
@@ -78,7 +86,7 @@ class DocumentService:
     def _queue_task(self, document: Document, background_tasks: BackgroundTasks) -> None:
         """Queue document processing task"""
         task_input = tasks.build_process_document_request(document)
-        background_tasks.add_task(tasks.process_document, task_input, self.document_repo)
+        background_tasks.add_task(tasks.process_document, task_input)
 
     async def _update_existing_document(
         self,
@@ -189,7 +197,9 @@ class DocumentService:
         """Get all documents for a course"""
         return await self.document_repo.get_by_course_id(course_id)
 
-    async def get_documents_contents(self, course_id: str, document_ids: list[str]) -> list[str]:
+    async def get_documents_contents(
+        self, course_id: str, document_ids: list[str]
+    ) -> list[LangchainDocument]:
         """Get specified documents or all course documents contents"""
         if document_ids:
             logger.info(
@@ -200,11 +210,19 @@ class DocumentService:
             logger.info("Fetching documents contents by course")
             documents = await self.document_repo.get_by_course_id(course_id)
 
-        contents = []
+        contents: list[LangchainDocument] = []
         for index, doc in enumerate(documents):
             logger.debug(
-                f"Retrieved parent chunks ids for doc {index}/{len(documents)}: {doc.parent_chunk_ids}"
+                f"Retrieved parent chunks ids for doc {index + 1}/{len(documents)}: {doc.parent_chunk_ids}"
             )
-            contents.extend(await self.store.amget(doc.parent_chunk_ids))
+            ids, metadata = doc.get_parent_chunks()
+            b = await self.store.amget(ids)
+            z = zip(b, metadata)
+            contents.extend(
+                [
+                    LangchainDocument(page_content=str(byte_content), metadata=metadata)
+                    for byte_content, metadata in z
+                ]
+            )
 
         return contents

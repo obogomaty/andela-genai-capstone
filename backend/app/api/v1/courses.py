@@ -10,6 +10,7 @@ from app.models import User
 from app.dependencies import get_course_service, get_document_service
 from app.services import CourseService, DocumentService
 from app.enums import DocumentStatus
+from app.exceptions import FileValidationException
 
 router = APIRouter(prefix="/courses", tags=["courses"])
 
@@ -35,6 +36,14 @@ class CourseResponse(BaseModel):
 class DocumentResponse(BaseModel):
     id: str
     filename: str
+    status: DocumentStatus
+    created_at: datetime
+
+
+class DocumentUploadResponse(BaseModel):
+    id: str
+    filename: str
+    storage_key: str
     status: DocumentStatus
     created_at: datetime
 
@@ -106,7 +115,13 @@ async def delete_course(
     return {"message": "Course deleted successfully"}
 
 
-@router.post("/{id}/upload", summary="Upload a study note", tags=["documents"])
+@router.post(
+    "/{id}/upload",
+    summary="Upload a study note",
+    tags=["documents"],
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=DocumentUploadResponse,
+)
 async def upload_study_note(
     id: str,
     current_user: Annotated[User, Depends(get_current_user)],
@@ -118,9 +133,21 @@ async def upload_study_note(
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file provided")
 
-    return await document_service.upload_document(
-        course_id=id, user_id=str(current_user.id), file=file, background_tasks=background_tasks
-    )
+    try:
+        doc = await document_service.upload_document(
+            course_id=id, user_id=str(current_user.id), file=file, background_tasks=background_tasks
+        )
+
+        return DocumentUploadResponse(
+            id=doc.id,
+            filename=doc.filename,
+            storage_key=doc.storage_key,
+            status=doc.status,
+            created_at=doc.created_at,
+        )
+
+    except FileValidationException as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("/{id}/documents", tags=["documents"])

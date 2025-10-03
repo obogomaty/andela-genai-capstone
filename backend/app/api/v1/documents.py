@@ -43,8 +43,8 @@ async def process_document(
     if doc.is_processable():
         status = 202
         message = "Document queued for processing"
-        req = DocumentProcessInput(doc_id=id, course_id=doc.course_id, user_id=current_user.id)
-        background_tasks.add_task(document_processor.process_document, req, document_repo)
+        input = DocumentProcessInput(doc_id=id, course_id=doc.course_id, user_id=current_user.id)
+        background_tasks.add_task(document_processor.process_document, input)
 
     return JSONResponse(
         status_code=status,

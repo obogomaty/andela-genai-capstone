@@ -25,6 +25,8 @@ dependencies = [
     "opentelemetry-instrumentation-fastapi>=0.58b0",
     "transformers>=4.56.2",
     "beautifulsoup4>=4.13.5",
+    "bm25>=1.0.0",
+    "rank-bm25>=0.2.2",
 ]
 
 [tool.uv.sources]
@@ -39,3 +41,5 @@ reportPrivateLocalImportUsage = "none"
 reportUnannotatedClassAttribute = "none"
 reportExplicitAny = "none"
 reportAny = "none"
+reportUnknownMemberType = "none"
+reportImplicitRelativeImport = "none"

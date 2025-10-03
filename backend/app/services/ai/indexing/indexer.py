@@ -7,18 +7,21 @@ from langchain_core.document_loaders import BaseLoader
 from langchain_community.document_loaders import PyPDFLoader, TextLoader, UnstructuredMarkdownLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
-from langchain.storage import LocalFileStore
 
 from loguru import logger
 
 from app.config import get_settings, AppSettings, EmbeddingSettings
+from app.services.kv_store import KeyValStoreService
 from app.repositories import DocumentRepository
 from app.models.document import DocumentStatus
 from app import models
+from app.utils import generate_uuid
+
 from ..common import get_vector_store
+from ..search import BM25Cache
 
 settings = get_settings()
-store = get_vector_store(settings)
+vector_store = get_vector_store(settings)
 
 # File extension to loader mapping for extensibility
 LOADER_MAPPING: dict[str, type[BaseLoader]] = {
@@ -42,57 +45,70 @@ async def index_document(
     sts = settings.embedding
     started_at = datetime.now()
 
-    path = Path(settings.DATA_DIR.resolve(), "docstore")
-    path.mkdir(parents=True, exist_ok=True)
-    logger.debug(f"Document storage path: {path}")
-    doc_store = LocalFileStore(path)
+    doc_store = KeyValStoreService(settings).get_store()
 
     doc, path = None, None
 
     try:
         doc, path = await _get_document(input.doc_id, repo)
 
-        if doc is None:
-            logger.error("Document not found", doc_id=input.doc_id)
-            return
-
         doc.status = DocumentStatus.PROCESSING
-        doc = await repo.update(doc.id, doc.model_dump(exclude={"id", "created_at", "updated_at"}))
-
-        logger.debug(doc)
+        # doc = await repo.update(doc.id, doc.model_dump(exclude={"id", "created_at", "updated_at"}))
+        doc = await repo.update(doc.id, {"status": DocumentStatus.PROCESSING})
 
         loader = _get_loader(path)
-        docs = loader.load()
-
-        if sts.MAX_INDEX_PAGES > 0:
-            docs = docs[: min(len(docs), sts.MAX_INDEX_PAGES)]
+        docs = _get_valid_documents(sts, loader.load())
 
         _update_metadata(input, doc.filename, docs)
         parent_ids, parent_chunks = _split_into_parents(settings.embedding, input.doc_id, docs)
+        keys_to_copy = ["source", "page"]
+        parent_metadata = [
+            {
+                key: p.metadata[key]
+                for p in parent_chunks
+                for key in p.metadata.keys()
+                if key in keys_to_copy
+            }
+        ]
+
+        logger.debug("Parent metadata: {}", parent_metadata)
 
         doc_store.mset(
             list(zip(parent_ids, [bytes(p.page_content, "utf-8") for p in parent_chunks]))
         )
 
-        child_chunks = _split_into_children(settings.embedding, parent_chunks)
+        child_ids, child_chunks = _split_into_children(settings.embedding, parent_chunks)
 
         logger.debug("Parent metadata: {}", parent_chunks[0].metadata)
         logger.debug("Child metadata: {}", child_chunks[0].metadata)
 
-        _ = store.delete(where={"doc_id": input.doc_id})
-        _ = store.add_documents(documents=child_chunks)
+        await BM25Cache.save_child_chunks(
+            store=doc_store, doc_id=input.doc_id, child_chunks=child_chunks
+        )
+        # serializable = [
+        #     {"page_content": doc.page_content, "metadata": doc.metadata} for doc in child_chunks
+        # ]
+        # json_data = json.dumps(serializable, ensure_ascii=False)
+
+        # # Compress to save memory
+        # compressed = zlib.compress(json_data.encode("utf-8"))
+        # doc_store.mset(list(zip([f"{input.doc_id}_children_2"], [compressed])))
+        _ = vector_store.delete(where={"doc_id": input.doc_id})
+        _ = vector_store.add_documents(documents=child_chunks)
 
         logger.debug("Parent chunk IDs: {}", parent_ids)
-
-        doc.parent_chunk_ids = parent_ids
+        # doc.parent_chunk_ids = parent_ids
+        doc.set_parent_chunks(parent_ids, parent_metadata)
         doc.status = DocumentStatus.COMPLETED
         path.unlink(missing_ok=True)
 
         elapsed_time_seconds = (datetime.now() - started_at).total_seconds()
-        logger.info("Done indexing document {} in {} seconds", path.name, elapsed_time_seconds)
+        logger.info("Done indexing document {} in Duration {} sec", path.name, elapsed_time_seconds)
     except Exception as e:
         elapsed_time_seconds = (datetime.now() - started_at).total_seconds()
-        logger.error("Error indexing document. Error: {}", str(e))
+        logger.error(
+            "Error indexing document. Error: {} Duration: {} sec", str(e), elapsed_time_seconds
+        )
         if doc:
             doc.status = DocumentStatus.FAILED
 
@@ -101,9 +117,17 @@ async def index_document(
         doc = await repo.update(doc.id, doc.model_dump(exclude={"id", "created_at", "updated_at"}))
 
 
+def _get_valid_documents(settings: EmbeddingSettings, documents: list[Document]) -> list[Document]:
+    limit_pages = settings.MAX_INDEX_PAGES > 0
+    if limit_pages:
+        return documents[: min(len(documents), settings.MAX_INDEX_PAGES)]
+
+    return documents
+
+
 def _split_into_children(
     settings: EmbeddingSettings, parent_chunks: list[Document]
-) -> list[Document]:
+) -> tuple[list[str], list[Document]]:
     child_splitter = RecursiveCharacterTextSplitter(
         chunk_size=settings.CHUNK_SIZE,
         chunk_overlap=settings.CHUNK_OVERLAP,
@@ -111,20 +135,24 @@ def _split_into_children(
     )
 
     chunks: list[Document] = []
+    ids: list[str] = []
     for _, p in enumerate(parent_chunks):
         children = child_splitter.split_documents([p])
         # child_chunks.extend(children)
         for _, c in enumerate(children):
+            id = generate_uuid()
+            ids.append(id)
             c.metadata.pop("id", None)
             c.metadata.update(
                 {
+                    "id": id,
                     "parent_id": p.metadata["id"],
                     "total_chunks": len(children),
                 }
             )
             chunks.append(c)
 
-    return chunks
+    return ids, chunks
 
 
 def _split_into_parents(
@@ -142,11 +170,7 @@ def _split_into_parents(
         id = f"{uploaded_doc_id}_{i}"
         p.metadata.update(
             {
-                # "doc_id": req.doc_id,
                 "id": id,
-                # "parent_id": parent_id,
-                # "chunk_index": i,
-                # "total_chunks": len(parent_chunks),
             }
         )
         ids.append(id)
@@ -158,16 +182,15 @@ def query_index(query: str, limit: int, course_id: str | None = None):
         "query": query,
         "k": limit,
     }
+    args["filter"] = {}
+
     if course_id:
-        args["filter"] = {}
         args["filter"]["course_id"] = course_id
 
-    return store.similarity_search_with_score(**args)
+    return vector_store.similarity_search_with_score(**args)
 
 
-async def _get_document(
-    doc_id: str, repo: DocumentRepository
-) -> tuple[models.Document | None, Path]:
+async def _get_document(doc_id: str, repo: DocumentRepository) -> tuple[models.Document, Path]:
     """Get a document by ID."""
     doc = await repo.get(doc_id)
 
@@ -182,12 +205,12 @@ async def _get_document(
     return doc, path
 
 
-def _get_loader(file_path: Path) -> BaseLoader | None:
+def _get_loader(file_path: Path) -> BaseLoader:
     """Get appropriate loader based on file type."""
     ext = file_path.suffix.lower()
     loader_cls = LOADER_MAPPING.get(ext)
     if loader_cls is None:
-        raise ValueError(f"Unsupported file type: {ext}")
+        raise ValueError(f"Unsupported file type: {ext}. No loader available")
 
     return loader_cls(file_path)
 
