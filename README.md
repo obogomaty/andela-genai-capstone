@@ -40,13 +40,13 @@ An AI-powered study notes and Q&A system built with FastAPI backend and React fr
 
 ## 🚀 React Frontend Setup
 
-The React frontend is located in the `frontend-react/` directory and uses Vite as the build tool.
+The Next.js frontend is located in the [frontend-nextjs](./frontend-nextjs/) directory.
 
-### Setting up React Frontend
+### Setting up Next frontend
 
 1. **Navigate to the React frontend directory:**
    ```bash
-   cd frontend-react
+   cd frontend-nextjs
    ```
 
 2. **Install dependencies:**
@@ -59,7 +59,7 @@ The React frontend is located in the `frontend-react/` directory and uses Vite a
    npm run dev
    ```
 
-4. **Open your browser and visit:** http://localhost:5173
+4. **Open your browser and visit:** http://localhost:3000
 
 ### Available React Scripts
 
@@ -69,14 +69,6 @@ npm run build    # Build for production
 npm run preview  # Preview production build
 npm run lint     # Run ESLint
 ```
-
-### React Frontend Features
-
-- ⚡ **Vite** - Fast build tool and dev server
-- ⚛️ **React 19** - Latest React version
-- 🎨 **Material-UI** - React component library
-- 🔧 **ESLint** - Code linting and formatting
-- 🎯 **TypeScript Support** - Type definitions included
 
 ### Available Commands
 
@@ -100,22 +92,13 @@ Run `uv add <package_name>` at the root of the project, but if it is application
 
 For a development dependency, add the `--dev` as in `uv add --dev <package_name>`
 
-### React Frontend Dependencies
-Navigate to the `frontend-react/` directory and use npm:
-
-```bash
-cd frontend-react
-npm install <package_name>        # For runtime dependencies
-npm install --save-dev <package_name>  # For development dependencies
-```
-
 ### Project Structure
 
 ```
 study-notes-ai/
 ├── backend/           # FastAPI backend application
 ├── frontend/          # Streamlit frontend
-├── frontend-react/    # React frontend (Vite + React 19)
+├── frontend-nextjs/    # React frontend (Vite + React 19)
 ├── common/            # Shared Python packages
 ├── data/              # Database and sample data
 └── docs/              # Documentation
@@ -124,28 +107,6 @@ study-notes-ai/
 ## 🛠️ Troubleshooting
 
 Having issues? Head over to [troubleshooting.md](docs/troubleshooting.md).
-
-### React Frontend Issues
-
-#### Port already in use
-If port 5173 is already in use, Vite will automatically try the next available port (5174, 5175, etc.). Check the terminal output for the actual URL.
-
-#### Node modules issues
-If you encounter dependency issues:
-
-```bash
-cd frontend-react
-rm -rf node_modules package-lock.json
-npm install
-```
-
-#### Build issues
-If the build fails, try clearing the Vite cache:
-
-```bash
-cd frontend-react
-npm run build -- --force
-```
 
 #### Hot reload not working
 Ensure your firewall isn't blocking the Vite dev server. You can also try running with explicit host binding:
