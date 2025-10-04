@@ -32,9 +32,9 @@ const VerifyToken = ({ token }: tokenProp) => {
     if (!token) return;
 
     if (successMessage?.token_type) {
-        localStorage.setItem("access_token", successMessage.access_token);
+        localStorage.setItem("accessToken", successMessage.access_token);
 
-        redirect("/course");
+        redirect("/courses");
     }
 
     return (

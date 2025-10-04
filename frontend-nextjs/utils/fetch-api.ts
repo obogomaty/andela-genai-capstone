@@ -22,9 +22,10 @@ export async function fetchAPI(url: string, options: FetchAPIOptions) {
         ...(body && { body: JSON.stringify(body) }),
         ...(next && { next }),
     };
-
+    
     try {
         const response = await fetch(url, headers);
+
         return await response.json();
     } catch (error) {
         console.error(`Error ${method} data:`, error);

@@ -60,12 +60,34 @@ declare global {
         validation?: RegisterOptions;
         disabled?: boolean;
         value?: string;
-    }
+    };
 
     type ChatFormData = {
         course_id: string;
         message: string;
     };
+
+    type ChatResponse = {
+        thread_id: string;
+        response: string;
+    };
+
+    type Message = {
+        content: string;
+        role: 'learner' | 'bot'
+    }
+
+    type DotProps = {
+        className?: string;
+    }
+
+    type ChatMessages = {
+        messages: Message[];
+    }
+
+    type ChatInputProps = {
+        onSubmit: (data: ChatFormData) => void;
+    }
 }
 
 export {};
