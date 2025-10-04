@@ -1,5 +1,6 @@
 from typing import final
 from time import time
+import textwrap
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
@@ -20,8 +21,14 @@ from fastapi import BackgroundTasks
 from loguru import logger
 from app.config import AppSettings
 from app.utils import clean_input
-from app.models import Course
-from app.repositories import CourseRepository, DocumentRepository, AITokenTrackerRepository
+from app.enums import ChatPersona
+from app.models import Course, ChatThread
+from app.repositories import (
+    CourseRepository,
+    DocumentRepository,
+    AITokenTrackerRepository,
+    ChatThreadRepository,
+)
 from app.services import DocumentService
 from app.services.ai.common import get_vector_store
 from app.services.ai.chat.tools import create_study_notes_inventory_tool
@@ -30,6 +37,7 @@ from app.services.ai.prompt_injection_firewall import PromptInjectionFirewall
 from app.services.ai.exceptions import PromptInjectionException
 from app.utils import generate_uuid
 from app.services.ai.search import BM25Retriever, HybridParentRetriever
+from app.schemas.chat import ChatRequest
 
 from .prompts import get_system_prompt
 from .history import get_chat_history
@@ -47,6 +55,7 @@ class ChatService(TokenUsageTrackerMixin):
         chat_model: BaseChatModel,
         course_repo: CourseRepository,
         document_repo: DocumentRepository,
+        chat_thread_repo: ChatThreadRepository,
         document_service: DocumentService,
         token_tracker_repo: AITokenTrackerRepository,
         prompt_injection_firewall: PromptInjectionFirewall,
@@ -55,6 +64,7 @@ class ChatService(TokenUsageTrackerMixin):
         self.settings = settings
         self.course_repo = course_repo
         self.document_repo = document_repo
+        self.thread_repo = chat_thread_repo
         self.document_service = document_service
         self.token_tracker_repo = token_tracker_repo
         self.llm = chat_model
@@ -64,10 +74,10 @@ class ChatService(TokenUsageTrackerMixin):
 
     async def chat(
         self,
+        *,
         user_id: str,
         course_id: str,
-        thread_id: str,
-        message: str,
+        request: ChatRequest,
         background_tasks: BackgroundTasks,
     ) -> tuple[str, str]:
         """Chat with course documents using RAG"""
@@ -76,9 +86,9 @@ class ChatService(TokenUsageTrackerMixin):
         if not course:
             raise ValueError("Course not found")
 
-        processed_message = self.sanitize_input(user_id, course_id, message)
-        thread_id = self.get_thread_id(thread_id)
-        prompt = self.build_prompt(course)
+        processed_message = self.sanitize_input(user_id, course_id, request.message)
+        thread_id = await self.get_thread_id(user_id, course_id, request)
+        prompt = self.build_prompt(course, request.persona)
         tools = await self.build_tools(course_id)
 
         agent = create_tool_calling_agent(self.llm, tools, prompt)
@@ -137,11 +147,22 @@ class ChatService(TokenUsageTrackerMixin):
 
         return thread_id, resp["output"]
 
-    def get_thread_id(self, thread_id: str) -> str:
+    async def get_thread_id(self, user_id: str, course_id: str, request: ChatRequest) -> str:
+        thread_id = request.thread_id
         is_new_thread = not thread_id
         if is_new_thread:
             thread_id = generate_uuid()
-            logger.info("Generating new thread ID", thread_id=thread_id)
+            logger.info("Creating new thread", thread_id=thread_id)
+            thread = ChatThread(
+                id=thread_id,
+                user_id=user_id,
+                course_id=course_id,
+                title=textwrap.shorten(request.message, width=50, placeholder="..."),
+                persona=request.persona,
+            )
+
+            await self.thread_repo.create(thread)
+            request.thread_id = thread_id
 
         return thread_id
 
@@ -158,8 +179,8 @@ class ChatService(TokenUsageTrackerMixin):
 
         return processed_message
 
-    def build_prompt(self, course: Course) -> ChatPromptTemplate:
-        system_prompt = get_system_prompt(course)
+    def build_prompt(self, course: Course, persona: ChatPersona) -> ChatPromptTemplate:
+        system_prompt = get_system_prompt(course, persona)
 
         prompt = ChatPromptTemplate(
             [

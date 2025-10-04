@@ -2,9 +2,9 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from .learning import Flashcard, FlashcardDeck
+from .chat import ChatRequest, ChatResponse
 
-
-__all__ = ["Flashcard", "FlashcardDeck"]
+__all__ = ["Flashcard", "FlashcardDeck", "ChatRequest", "ChatResponse"]
 
 
 class ErrorResponse(BaseModel):

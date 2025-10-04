@@ -1,10 +1,10 @@
 from langchain_core.chat_history import BaseChatMessageHistory, InMemoryChatMessageHistory
 from langchain_community.chat_message_histories import SQLChatMessageHistory
-from sqlalchemy.ext.asyncio import create_async_engine
 
 from loguru import logger
 
 from app.config import get_settings
+from app.database import engine
 
 inmemory_store = {}
 
@@ -28,7 +28,7 @@ def _get_sql_chat_history(session_id: str) -> BaseChatMessageHistory:
     global db
 
     if db is None:
-        db = create_async_engine(f"sqlite+aiosqlite:///{settings.DATA_DIR}/history.sqlite3")
+        db = engine
 
     return SQLChatMessageHistory(
         session_id=session_id,

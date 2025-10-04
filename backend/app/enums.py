@@ -50,3 +50,11 @@ class LearningActivityType(StrEnum):
 class ActivityCreator(StrEnum):
     USER = "user"
     AI = "ai"
+
+
+class ChatPersona(StrEnum):
+    Socratic = "socratic"
+    Direct = "direct"
+    Encouraging = "encouraging"
+    Academic = "academic"
+    Casual = "casual"

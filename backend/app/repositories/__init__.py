@@ -3,6 +3,7 @@ from .auth_tokens import AuthTokenRepository
 from .courses import CourseRepository
 from .documents import DocumentRepository
 from .ai_token_trackers import AITokenTrackerRepository
+from .chat_threads import ChatThreadRepository
 
 from .learning.activity import ActivityRepository as LearningActivityRepository
 from .learning.reviews import ReviewRepository as LearningReviewRepository
@@ -18,4 +19,5 @@ __all__ = [
     "LearningActivityRepository",
     "LearningReviewRepository",
     "LearningStateRepository",
+    "ChatThreadRepository",
 ]

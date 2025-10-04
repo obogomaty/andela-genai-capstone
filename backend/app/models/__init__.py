@@ -5,6 +5,7 @@ from .document import Document
 from .base import BaseModel
 from .course import Course
 from .ai_token_tracker import AITokenTracker
+from .chat_thread import ChatThread
 
 from .learning.collection import Collection as LearningActivityCollection
 from .learning.activity import Activity as LearningActivity
@@ -22,4 +23,5 @@ __all__ = [
     "LearningActivity",
     "LearningActivityState",
     "LearningActivityReview",
+    "ChatThread",
 ]

@@ -5,6 +5,7 @@ from app.services.health_service import HealthService
 from app.services.user_service import UserService
 from app.services.kv_store import KeyValStoreService
 from .learning_activity_service import LearningActivityService
+from .chat_thread_service import ChatThreadService
 
 __all__ = [
     "AuthService",
@@ -14,4 +15,5 @@ __all__ = [
     "UserService",
     "KeyValStoreService",
     "LearningActivityService",
+    "ChatThreadService",
 ]

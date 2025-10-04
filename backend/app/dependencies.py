@@ -17,6 +17,7 @@ from app.repositories import (
     LearningStateRepository,
     LearningReviewRepository,
     AITokenTrackerRepository,
+    ChatThreadRepository,
 )
 from app.services import (
     AuthService,
@@ -26,6 +27,7 @@ from app.services import (
     UserService,
     KeyValStoreService,
     LearningActivityService,
+    ChatThreadService,
 )
 from app.services.adaptive_schedulers import create_scheduler
 from app.services.ai.chat.service import ChatService
@@ -81,6 +83,12 @@ def get_learning_review_repository(
     db: Annotated[AsyncSession, Depends(get_session)],
 ) -> LearningReviewRepository:
     return LearningReviewRepository(db)
+
+
+def get_chat_thread_repository(
+    db: Annotated[AsyncSession, Depends(get_session)],
+) -> ChatThreadRepository:
+    return ChatThreadRepository(db)
 
 
 def get_user_service(
@@ -162,6 +170,7 @@ def get_chat_service(
     settings: Annotated[AppSettings, Depends(get_settings)],
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
     document_repo: Annotated[DocumentRepository, Depends(get_document_repository)],
+    chat_thread_repo: Annotated[ChatThreadRepository, Depends(get_chat_thread_repository)],
     document_service: Annotated[DocumentService, Depends(get_document_service)],
     chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
     token_tracker_repo: Annotated[
@@ -177,10 +186,21 @@ def get_chat_service(
         chat_model=chat_model,
         course_repo=course_repo,
         document_repo=document_repo,
+        chat_thread_repo=chat_thread_repo,
         document_service=document_service,
         token_tracker_repo=token_tracker_repo,
         prompt_injection_firewall=prompt_injection_firewall,
         kv_store=kv_store,
+    )
+
+
+def get_chat_thread_service(
+    settings: Annotated[AppSettings, Depends(get_settings)],
+    chat_thread_repo: Annotated[ChatThreadRepository, Depends(get_chat_thread_repository)],
+) -> ChatThreadService:
+    return ChatThreadService(
+        settings=settings,
+        chat_thread_repo=chat_thread_repo,
     )
 
 
