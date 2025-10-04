@@ -21,6 +21,7 @@ os.environ["JWT_SECRET_KEY"] = "c335c26eed3bbb2f5d602d02741619e01b339cdd6faae718
 os.environ["UPLOAD_DIR"] = _temp_upload_dir
 os.environ["DATA_DIR"] = _temp_data_dir
 os.environ["OTEL_SDK_DISABLED"] = "true"
+os.environ["CORS_ALLOW_ORIGINS"] = '["http://localhost:3000"]'
 
 from app.database import init_db, close_db, get_session  # noqa E402
 

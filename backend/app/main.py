@@ -18,6 +18,8 @@ from app.telemetry import setup as telemetry_setup, shutdown as telemetry_shutdo
 settings = get_settings()
 configure_logger(settings)
 
+logger.debug(f"App settings: {settings}")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

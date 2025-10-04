@@ -10,14 +10,15 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class CORSSettings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", extra="ignore", prefix="CORS_"
-    )
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    ALLOW_ORIGINS: Annotated[list[str], Field(default=["http://localhost:3000"])]
-    ALLOW_CREDENTIALS: Annotated[bool, Field(default=True)]
-    ALLOW_HEADERS: Annotated[list[str], Field(default=["*"])]
-    ALLOW_METHODS: Annotated[list[str], Field(default=["*"])]
+    ALLOW_ORIGINS: Annotated[
+        list[str],
+        Field(alias="CORS_ALLOW_ORIGINS"),
+    ]
+    ALLOW_CREDENTIALS: Annotated[bool, Field(default=True, alias="CORS_ALLOW_CREDENTIALS")]
+    ALLOW_HEADERS: Annotated[list[str], Field(default=["*"], alias="CORS_ALLOW_HEADERS")]
+    ALLOW_METHODS: Annotated[list[str], Field(default=["*"], alias="CORS_ALLOW_METHODS")]
 
     @field_validator("ALLOW_ORIGINS")
     def validate_cors_whitelist(cls, v: list[str]):
