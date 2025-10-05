@@ -74,20 +74,27 @@ declare global {
 
     type Message = {
         content: string;
-        role: 'learner' | 'bot'
-    }
+        role: "learner" | "bot";
+    };
 
     type DotProps = {
         className?: string;
-    }
+    };
 
     type ChatMessages = {
         messages: Message[];
-    }
+    };
 
     type ChatInputProps = {
         onSubmit: (data: ChatFormData) => void;
-    }
+    };
+
+    type CourseTitleBadgeProps = {
+        label: string;
+        colorClass: string;
+        active?: boolean;
+        onClick: () => void;
+    };
 }
 
 export {};
