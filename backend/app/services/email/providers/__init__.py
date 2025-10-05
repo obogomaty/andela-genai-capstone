@@ -1,7 +1,7 @@
-from .console import ConsoleEmailProvider
-from .mailersend import MailerSendEmailProvider
+from .console import ConsoleService
+from .mailersend import MailerSendService
 
 __all__ = [
-    "ConsoleEmailProvider",
-    "MailerSendEmailProvider",
+    "ConsoleService",
+    "MailerSendService",
 ]

@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Any, override
 import base64
 
 import httpx
@@ -14,7 +14,7 @@ from tenacity import (
 from app.logger import logger
 from app.config import AppSettings
 
-from ..base import EmailProvider
+from ..base import EmailService
 
 
 def loguru_retry_handler(retry_state: RetryCallState):
@@ -24,7 +24,7 @@ def loguru_retry_handler(retry_state: RetryCallState):
     logger.debug("Retrying... {} {}", retry_state.attempt_number, retry_state.next_action)
 
 
-class MailerSendEmailProvider(EmailProvider):
+class MailerSendService(EmailService):
     def __init__(self, api_key: str, from_email: str, base_url: str, settings: AppSettings):
         self.api_key = api_key
         self.from_email = from_email
@@ -34,14 +34,15 @@ class MailerSendEmailProvider(EmailProvider):
         if not self.api_key:
             raise ValueError("MAILERSEND_API_KEY is required for MailerSend service")
 
+    @override
     async def send_email(
         self,
-        to: List[str],
+        to: list[str],
         subject: str,
         body: str,
-        from_email: Optional[str] = None,
-        html_body: Optional[str] = None,
-        attachments: Optional[List[dict]] = None,
+        from_email: str | None = None,
+        html_body: str | None = None,
+        attachments: list[dict[str, Any]] | None = None,
     ) -> bool:
         payload = self._build_payload(to, subject, body, from_email, html_body, attachments)
 
@@ -59,13 +60,13 @@ class MailerSendEmailProvider(EmailProvider):
 
     def _build_payload(
         self,
-        to: List[str],
+        to: list[str],
         subject: str,
         body: str,
-        from_email: Optional[str] = None,
-        html_body: Optional[str] = None,
-        attachments: Optional[List[dict]] = None,
-    ) -> dict:
+        from_email: str | None,
+        html_body: str | None,
+        attachments: list[dict[str, Any]] | None,
+    ) -> dict[str, Any]:
         recipients = [{"email": email} for email in to]
 
         mail_from = {
@@ -97,7 +98,7 @@ class MailerSendEmailProvider(EmailProvider):
 
         return payload
 
-    def _build_headers(self) -> dict:
+    def _build_headers(self) -> dict[str, str]:
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
@@ -121,7 +122,9 @@ class MailerSendEmailProvider(EmailProvider):
         before=loguru_retry_handler,
         reraise=True,
     )
-    async def _send_request(self, payload: dict, headers: dict) -> httpx.Response:
+    async def _send_request(
+        self, payload: dict[str, Any], headers: dict[str, str]
+    ) -> httpx.Response:
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(self.base_url, json=payload, headers=headers)
 
@@ -131,5 +134,6 @@ class MailerSendEmailProvider(EmailProvider):
 
             return response
 
+    @override
     def __repr__(self) -> str:
         return f"MailerSendEmailProvider(api_key={'***'}, from_email={self.from_email}, base_url={self.base_url})"

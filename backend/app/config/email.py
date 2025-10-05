@@ -3,6 +3,7 @@ from typing import Annotated
 from pydantic import Field, SecretStr, StringConstraints, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.enums import EmailProvider
 from .constants import (
     DEFAULT_EMAIL_PROVIDER,
 )
@@ -12,7 +13,7 @@ class EmailSettings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     PROVIDER: Annotated[
-        str,
+        EmailProvider,
         StringConstraints(to_lower=True),
         Field(alias="EMAIL_PROVIDER", default=DEFAULT_EMAIL_PROVIDER),
     ]

@@ -36,7 +36,9 @@ class AuthService:
         auth_token = AuthToken(user_id=str(user.id), token=token, expires_at=expires_at)
         await self.tokens_repo.create(auth_token)
 
-        background_tasks.add_task(messages.send_login_magic_link, email, token, base_url)
+        background_tasks.add_task(
+            messages.send_login_magic_link, self.settings, email, token, base_url
+        )
         return token
 
     async def verify_token(self, token: str) -> str | None:

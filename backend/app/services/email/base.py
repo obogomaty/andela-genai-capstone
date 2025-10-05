@@ -1,18 +1,18 @@
-# app/email/base.py
 from abc import ABC, abstractmethod
-from typing import List, Optional
+from typing import Any
 
 
-class EmailProvider(ABC):
+class EmailService(ABC):
     @abstractmethod
     async def send_email(
         self,
-        to: List[str],
+        to: list[str],
         subject: str,
         body: str,
-        from_email: Optional[str] = None,
-        html_body: Optional[str] = None,
-        attachments: Optional[List[dict]] = None,  # e.g., {"filename": "x.pdf", "content": b"..."}
+        from_email: str | None = None,
+        html_body: str | None = None,
+        attachments: list[dict[str, Any]]
+        | None = None,  # e.g., {"filename": "x.pdf", "content": b"..."}
     ) -> bool:
         """
         Send an email. Return True if successful, False or raise exception if failed.

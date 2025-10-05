@@ -19,6 +19,7 @@ from .embedding import EmbeddingSettings
 from .llm import LLMSettings
 from .upload import UploadSettings
 from .cors import CORSSettings
+from .cache import CacheSettings
 
 
 class AppSettings(BaseSettings):
@@ -49,8 +50,10 @@ class AppSettings(BaseSettings):
     llm: Annotated[LLMSettings, Field(default_factory=lambda: LLMSettings())]
     upload: Annotated[UploadSettings, Field(default_factory=lambda: UploadSettings())]
     cors: Annotated[CORSSettings, Field(default_factory=lambda: CORSSettings())]
+    cache: Annotated[CacheSettings, Field(default_factory=lambda: CacheSettings())]
 
     DATABASE_URL: Annotated[str, Field(default="sqlite+aiosqlite:///../data/db.sqlite3")]
+    DATABASE_DEBUG: Annotated[bool, Field(default=False)]
 
     # JWT Configuration
     JWT_SECRET_KEY: Annotated[SecretStr, Field(min_length=32)]

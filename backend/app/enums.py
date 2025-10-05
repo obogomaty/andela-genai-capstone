@@ -59,3 +59,13 @@ class ChatPersona(StrEnum):
     Encouraging = "encouraging"
     Academic = "academic"
     Casual = "casual"
+
+
+class EmailProvider(StrEnum):
+    CONSOLE = "console"
+    MAILERSEND = "mailersend"
+
+
+class CacheProvider(StrEnum):
+    MEMORY = "memory"
+    NONE = "none"

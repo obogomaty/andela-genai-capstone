@@ -7,7 +7,7 @@ import app.models  # noqa: F401 - Ensures all models are registered with SQLMode
 from app.config import get_settings
 
 settings = get_settings()
-engine = create_async_engine(settings.DATABASE_URL, echo=settings.DEBUG)
+engine = create_async_engine(settings.DATABASE_URL, echo=settings.DATABASE_DEBUG)
 
 
 async def init_db():

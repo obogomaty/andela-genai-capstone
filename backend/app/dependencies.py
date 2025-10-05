@@ -35,6 +35,7 @@ from app.services.ai.flashcard.service import FlashcardGenerator
 from app.services.ai.mcq.service import MCQGenerator
 from app.services.ai.common import get_llm as create_chat_model
 from app.services.ai import PromptInjectionFirewall
+from app.services.cache import CacheService, create_cache_service
 from app.database import get_session
 
 from langchain_core.stores import BaseStore
@@ -42,6 +43,10 @@ from langchain_core.stores import BaseStore
 
 def get_kv_store(settings: Annotated[AppSettings, Depends(get_settings)]) -> BaseStore[str, bytes]:
     return KeyValStoreService(settings).get_store()
+
+
+def get_cache_provider(settings: Annotated[AppSettings, Depends(get_settings)]) -> CacheService:
+    return create_cache_service(settings)
 
 
 def get_user_repository(
@@ -95,8 +100,9 @@ def get_chat_thread_repository(
 def get_user_service(
     settings: Annotated[AppSettings, Depends(get_settings)],
     user_repository: Annotated[UserRepository, Depends(get_user_repository)],
+    cache_provider: Annotated[CacheService, Depends(get_cache_provider)],
 ) -> UserService:
-    return UserService(settings, user_repository)
+    return UserService(settings, user_repository, cache_provider)
 
 
 def get_ai_token_tracker_repository(
@@ -247,7 +253,7 @@ security = HTTPBearer()
 async def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)],
     auth_service: Annotated[AuthService, Depends(get_auth_service)],
-    user_repo: Annotated[UserRepository, Depends(get_user_repository)],
+    user_service: Annotated[UserService, Depends(get_user_service)],
 ) -> User:
     token = credentials.credentials
 
@@ -256,7 +262,7 @@ async def get_current_user(
     if not user_id:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-    user = await user_repo.get(user_id)
+    user = await user_service.get_user(user_id)
 
     if not user:
         raise HTTPException(status_code=404, detail="User not found")

@@ -1,17 +1,18 @@
 # app/email/providers/console.py
-from typing import List, Optional
-from app.services.email.base import EmailProvider
+from typing import Any, override
+from app.services.email.base import EmailService
 
 
-class ConsoleEmailProvider(EmailProvider):
+class ConsoleService(EmailService):
+    @override
     async def send_email(
         self,
-        to: List[str],
+        to: list[str],
         subject: str,
         body: str,
-        from_email: Optional[str] = None,
-        html_body: Optional[str] = None,
-        attachments: Optional[List[dict]] = None,
+        from_email: str | None = None,
+        html_body: str | None = None,
+        attachments: list[dict[str, Any]] | None = None,
     ) -> bool:
         print("\n" + "=" * 80)
         print("📧 EMAIL (CONSOLE) - NOT ACTUALLY SENT")

@@ -1,7 +1,7 @@
-from .base import EmailProvider
-from .factory import get_email_provider
+from .base import EmailService
+from .factory import create_email_service
 
 __all__ = [
-    "EmailProvider",
-    "get_email_provider",
+    "EmailService",
+    "create_email_service",
 ]
