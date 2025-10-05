@@ -23,7 +23,8 @@ from app.services import DocumentService
 from app.services.ai.utils import TokenUsageCallback, TokenUsageTrackerMixin
 from app.database import async_session
 from app.enums import LearningActivityType
-from app.schemas import FlashcardDeck
+from app.schemas.learning import FlashcardDeck, GenerationInput
+
 from app.telemetry.metrics import record_ai_request
 from app.telemetry.tracing import trace_ai_operation, add_llm_span_attributes
 
@@ -49,32 +50,30 @@ class FlashcardGenerator(TokenUsageTrackerMixin):
 
     async def generate(
         self,
-        user_id: str,
-        course_id: str,
-        document_ids: list[str],
+        input: GenerationInput,
         background_tasks: BackgroundTasks,
     ) -> FlashcardDeck:
-        logger.info(f"Generating flashcards for course {course_id} for user {user_id}")
-        course = await self.course_repo.get_by_id_and_user(course_id, user_id)
+        logger.info(f"Generating flashcards for course {input.course_id} for user {input.user_id}")
+        course = await self.course_repo.get_by_id_and_user(input.course_id, input.user_id)
         if not course:
             raise ValueError("Course not found")
 
         model_name = getattr(self.llm, "model", getattr(self.llm, "model_name", "unknown"))
 
-        context = await self.get_context(course_id, document_ids)
+        context = await self.get_context(input)
         if not context:
             logger.info("Empty context so flashcards cannot be generated")
             return FlashcardDeck(cards=[])
 
-        chain = self.build_chain(context)
+        chain = self.build_chain(context, input=input)
         token_usage_callback = TokenUsageCallback()
 
         start_time = time()
         with trace_ai_operation(
             "ai.agent.run",
             {
-                "user_id": user_id,
-                "course_id": course_id,
+                "user_id": input.user_id,
+                "course_id": input.course_id,
                 "model": model_name,
             },
         ) as span:
@@ -106,16 +105,16 @@ class FlashcardGenerator(TokenUsageTrackerMixin):
 
         background_tasks.add_task(
             self.track_token_usage,
-            user_id,
-            course_id,
+            input.user_id,
+            input.course_id,
             "flashcard",
             model_name,
             token_usage_callback.usage,
         )
         background_tasks.add_task(
-            self.save_flashcards,
-            user_id,
-            course_id,
+            self.save,
+            input.user_id,
+            input.course_id,
             resp,
         )
 
@@ -123,27 +122,28 @@ class FlashcardGenerator(TokenUsageTrackerMixin):
 
         return resp
 
-    def build_chain(self, context: str) -> Runnable[dict[str, Any], FlashcardDeck]:
+    def build_chain(
+        self, context: str, input: GenerationInput
+    ) -> Runnable[dict[str, Any], FlashcardDeck]:
         parser = PydanticOutputParser(pydantic_object=FlashcardDeck)
-        num_cards = 1
-        system_prompt = get_system_prompt(parser.get_format_instructions(), num_cards)
+        system_prompt = get_system_prompt(parser.get_format_instructions(), input.num_items)
 
         logger.debug(f"System prompt: {system_prompt}")
         prompt = ChatPromptTemplate(
             [
                 SystemMessage(content=system_prompt),
                 HumanMessage(
-                    content=f"Generate {num_cards} flashcards for the following context:\n{context}"
+                    content=f"Generate {input.num_items} items for the following context:\n{context}"
                 ),
             ]
         )
 
         return prompt | self.llm | parser
 
-    async def get_context(self, course_id: str, document_ids: list[str]) -> str:
+    async def get_context(self, input: GenerationInput) -> str:
         # TODO: Think of the context window size, a batching strategy could be helpful here
         contents: list[LangchainDocument] = await self.document_service.get_documents_contents(
-            course_id, document_ids
+            input.course_id, input.document_ids
         )
         if not contents:
             return ""
@@ -155,7 +155,7 @@ class FlashcardGenerator(TokenUsageTrackerMixin):
             ]
         )
 
-    async def save_flashcards(
+    async def save(
         self,
         user_id: str,
         course_id: str,
@@ -173,7 +173,7 @@ class FlashcardGenerator(TokenUsageTrackerMixin):
                         user_id=user_id,
                         course_id=course_id,
                         type=LearningActivityType.FLASHCARD,
-                        content=card.model_dump(exclude=["id"]),
+                        content=card.model_dump(exclude={"id"}),
                     )
                     await repo.create(e)
                 except Exception as e:

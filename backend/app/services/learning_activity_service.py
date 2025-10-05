@@ -60,10 +60,16 @@ class LearningActivityService:
         flashcard.id = activity.id
         return flashcard
 
+    async def _get_course_activities(
+        self, user_id: str, course_id: str, type: LearningActivityType
+    ) -> list[LearningActivity]:
+        return await self.activity_repo.get_by_course_and_type(course_id, user_id, type)
+
     async def get_course_flashcards(self, user_id: str, course_id: str) -> list[LearningActivity]:
-        return await self.activity_repo.get_by_course_and_type(
-            course_id, user_id, LearningActivityType.FLASHCARD
-        )
+        return await self._get_course_activities(user_id, course_id, LearningActivityType.FLASHCARD)
+
+    async def get_course_mcqs(self, user_id: str, course_id: str) -> list[LearningActivity]:
+        return await self._get_course_activities(user_id, course_id, LearningActivityType.MCQ)
 
     async def get_activity(self, user_id: str, activity_id: str) -> LearningActivity | None:
         activity = await self.activity_repo.get(activity_id)

@@ -44,3 +44,45 @@ class Flashcard(BaseModel):
 
 class FlashcardDeck(BaseModel):
     cards: list[Flashcard]
+
+
+class MCQChoice(BaseModel):
+    text: str | None = Field(None, description="The choice for the multiple choice question")
+    is_correct: bool | None = Field(None, description="Whether the choice is correct")
+
+
+class MCQ(BaseModel):
+    id: SkipJsonSchema[str | None] = Field(
+        None, description="ID passed on to the persistence layer"
+    )
+    question: str | None = Field(None, description="Clear, concise question stem")
+    choices: list[MCQChoice] | None = Field(
+        None, description="The choices for the multiple choice question"
+    )
+
+    @override
+    def model_post_init(
+        self,
+        context: Any,
+    ) -> None:
+        if self.id is None:
+            logger.debug("Create id for mcq", question=self.question)
+            self.id = generate_uuid()
+
+    def is_valid(self) -> bool:
+        # if self.question is None or self.answer is None:
+        #     logger.info("Flashcard is missing question or answer", card=self)
+        #     return False
+
+        return True
+
+
+class MCQList(BaseModel):
+    items: list[MCQ]
+
+
+class GenerationInput(BaseModel):
+    user_id: str = Field(..., description="The ID of the user")
+    course_id: str = Field(..., description="The ID of the course")
+    document_ids: list[str] = Field(..., description="The IDs of the documents")
+    num_items: int = Field(default=10, description="The number of items to generate")

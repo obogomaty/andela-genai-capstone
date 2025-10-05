@@ -1,6 +1,6 @@
 from typing import Annotated, TypeAlias
 
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, status, Query, Path
+from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, status
 from pydantic import BaseModel, Field
 
 from loguru import logger
@@ -13,7 +13,10 @@ from app.dependencies import (
 )
 from app.services import LearningActivityService
 from app.services.ai.flashcard.service import FlashcardGenerator
-from app.schemas import Flashcard
+from app.schemas.learning import Flashcard, GenerationInput
+from app.schemas.types import OptionalDocumentIDs, NumGeneratedItems
+from app.schemas.types import UUID_Path_Param
+
 
 router = APIRouter(tags=["flashcards"])
 
@@ -31,7 +34,7 @@ FlashcardGeneratorDep: TypeAlias = Annotated[FlashcardGenerator, Depends(get_fla
 
 @router.post("/courses/{id}/flashcards", response_model=Flashcard)
 async def create_flashcard(
-    id: str,
+    id: UUID_Path_Param,
     data: FlashcardCreate,
     current_user: Annotated[User, Depends(get_current_user)],
     service: LearningActivityServiceDep,
@@ -52,7 +55,7 @@ async def create_flashcard(
 
 @router.get("/courses/{id}/flashcards", response_model=list[Flashcard])
 async def get_course_flashcards(
-    id: str,
+    id: UUID_Path_Param,
     current_user: Annotated[User, Depends(get_current_user)],
     service: LearningActivityServiceDep,
 ):
@@ -66,7 +69,7 @@ async def get_course_flashcards(
 
 @router.get("/flashcards/{id}", response_model=Flashcard)
 async def get_flashcard(
-    id: str,
+    id: UUID_Path_Param,
     current_user: Annotated[User, Depends(get_current_user)],
     service: LearningActivityServiceDep,
 ):
@@ -82,7 +85,7 @@ async def get_flashcard(
 
 @router.delete("/flashcards/{id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_flashcard(
-    id: str,
+    id: UUID_Path_Param,
     current_user: Annotated[User, Depends(get_current_user)],
     service: LearningActivityServiceDep,
 ):
@@ -96,19 +99,23 @@ async def delete_flashcard(
 
 @router.post("/courses/{id}/generate_flashcards", summary="Generate flashcards for a course")
 async def generate_flashcard(
-    id: Annotated[str, Path(..., min_length=1, max_length=36, description="Course ID")],
+    id: UUID_Path_Param,
     current_user: Annotated[User, Depends(get_current_user)],
     background_tasks: BackgroundTasks,
     generator: FlashcardGeneratorDep,
-    document_ids: Annotated[
-        list[str] | None, Query(..., description="Optional list of document IDs", max_length=10)
-    ] = None,
+    num_items: NumGeneratedItems = 10,
+    document_ids: OptionalDocumentIDs = None,
 ):
     try:
-        response = await generator.generate(
+        input = GenerationInput(
             user_id=current_user.id,
             course_id=id,
             document_ids=document_ids or [],
+            num_items=num_items,
+        )
+
+        response = await generator.generate(
+            input=input,
             background_tasks=background_tasks,
         )
         return response

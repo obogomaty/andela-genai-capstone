@@ -10,6 +10,7 @@ from .v1 import (
     documents,
     courses,
     flashcards,
+    mcqs,
     vectorstore,
     learning_activities,
 )
@@ -27,6 +28,7 @@ def register_routes(app: FastAPI, settings: AppSettings):
     v1.include_router(documents.router)
     v1.include_router(courses.router)
     v1.include_router(flashcards.router)
+    v1.include_router(mcqs.router)
     v1.include_router(vectorstore.router)
     v1.include_router(chat.router)
     v1.include_router(threads.router)

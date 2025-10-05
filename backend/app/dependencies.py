@@ -32,6 +32,7 @@ from app.services import (
 from app.services.adaptive_schedulers import create_scheduler
 from app.services.ai.chat.service import ChatService
 from app.services.ai.flashcard.service import FlashcardGenerator
+from app.services.ai.mcq.service import MCQGenerator
 from app.services.ai.common import get_llm as create_chat_model
 from app.services.ai import PromptInjectionFirewall
 from app.database import get_session
@@ -214,6 +215,24 @@ def get_flashcard_generator(
     ],
 ) -> FlashcardGenerator:
     return FlashcardGenerator(
+        settings=settings,
+        chat_model=chat_model,
+        course_repo=course_repo,
+        document_service=document_service,
+        token_tracker_repo=token_tracker_repo,
+    )
+
+
+def get_mcq_generator(
+    settings: Annotated[AppSettings, Depends(get_settings)],
+    course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
+    chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
+    document_service: Annotated[DocumentService, Depends(get_document_service)],
+    token_tracker_repo: Annotated[
+        AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
+    ],
+) -> MCQGenerator:
+    return MCQGenerator(
         settings=settings,
         chat_model=chat_model,
         course_repo=course_repo,

@@ -4,7 +4,7 @@ from sqlmodel import Field, Enum, Column, JSON
 from sqlalchemy.ext.mutable import MutableDict
 
 from app.enums import LearningActivityType, ActivityCreator
-from app.schemas import Flashcard
+from app.schemas.learning import Flashcard, MCQ
 
 from ..base import BaseModel
 
@@ -34,3 +34,11 @@ class Activity(BaseModel, table=True):
         card = Flashcard(**self.content)
         card.id = self.id
         return card
+
+    def to_mcq(self) -> MCQ | None:
+        if self.type != LearningActivityType.MCQ:
+            return None
+
+        mcq = MCQ(**self.content)
+        mcq.id = self.id
+        return mcq
