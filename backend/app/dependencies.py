@@ -31,8 +31,8 @@ from app.services import (
 )
 from app.services.adaptive_schedulers import create_scheduler
 from app.services.ai.chat.service import ChatService
-from app.services.ai.flashcard.service import FlashcardGenerator
-from app.services.ai.mcq.service import MCQGenerator
+
+from app.services.ai.generators import FlashcardGenerator, MCQGenerator
 from app.services.ai.common import get_llm as create_chat_model
 from app.services.ai import PromptInjectionFirewall
 from app.services.cache import CacheService, create_cache_service

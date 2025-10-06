@@ -1,4 +1,4 @@
-def get_system_prompt(format_instructions: str, num_cards: int = 10) -> str:
+def get_system_prompt(format_instructions: str, _: int = 10) -> str:
     return f"""
     You are an expert educator creating multiple-choice questions (MCQs) for students.
     Follow these rules STRICTLY:

@@ -11,7 +11,7 @@ from app.dependencies import (
     get_mcq_generator,
 )
 from app.services import LearningActivityService
-from app.services.ai.mcq.service import MCQGenerator
+from app.services.ai.generators import MCQGenerator
 from app.schemas.learning import MCQ, GenerationInput
 from app.schemas.types import UUID_Path_Param, NumGeneratedItems, OptionalDocumentIDs
 

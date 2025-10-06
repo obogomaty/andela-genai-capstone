@@ -14,7 +14,11 @@ class Difficulty(StrEnum):
     HARD = "hard"
 
 
-class Flashcard(BaseModel):
+class LearningActivity(BaseModel):
+    pass
+
+
+class Flashcard(LearningActivity):
     question: str | None = Field(None, description="The question of the flashcard")
     answer: str | None = Field(None, description="The answer to the flashcard")
     difficulty: Difficulty | None = Field(None, description="The difficulty level of the flashcard")
@@ -51,7 +55,7 @@ class MCQChoice(BaseModel):
     is_correct: bool | None = Field(None, description="Whether the choice is correct")
 
 
-class MCQ(BaseModel):
+class MCQ(LearningActivity):
     id: SkipJsonSchema[str | None] = Field(
         None, description="ID passed on to the persistence layer"
     )

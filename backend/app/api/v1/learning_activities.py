@@ -12,7 +12,7 @@ from app.dependencies import (
     get_flashcard_generator,
 )
 from app.services import LearningActivityService
-from app.services.ai.flashcard.service import FlashcardGenerator
+from app.services.ai.generators import FlashcardGenerator
 
 
 router = APIRouter(tags=["learning activities"])
