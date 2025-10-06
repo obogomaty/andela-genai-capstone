@@ -1,11 +1,27 @@
-import { Card, CardContent } from "@/components/ui/card";
+"use client";
 import Image from "next/image";
+import { useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { getConfig } from "@/services/settings";
+import { clearLocalStorage, setLocalStorage } from '@/utils/localStorage';
+import { LOCAL_STORAGE_CONFIG } from '@/lib/constants';
 
-const layout = ({
+const Layout = ({
     children,
 }: Readonly<{
     children: React.ReactNode;
 }>) => {
+    useEffect(() => {
+        // TODO: Will store in global state later
+        const fetchAppConfig = async () => {
+            const config = await getConfig();
+
+            clearLocalStorage(LOCAL_STORAGE_CONFIG);
+            setLocalStorage(LOCAL_STORAGE_CONFIG, JSON.stringify(config));
+        };
+        fetchAppConfig();
+    }, []);
+
     return (
         <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
             <div className="w-full max-w-sm md:max-w-3xl">
@@ -36,4 +52,4 @@ const layout = ({
     );
 };
 
-export default layout;
+export default Layout;

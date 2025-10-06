@@ -1,79 +1,86 @@
 "use client";
 
-import { useActionState } from "react";
-import { redirect } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
-import Loader from "../common/Loader";
-import { Input } from "../ui/input";
-import { verifyTokenAction } from "@/services/actions";
-import { Button } from "../ui/button";
+import Loader from "@/components/common/Loader";
+import { verifyService } from "@/services/auth";
+import { setLocalStorage } from "@/utils/localStorage";
+import { LOCAL_STORAGE_TOKEN } from "@/lib/constants";
 
-const INITIAL_STATE = {
-    zodErrors: null,
-    apiErrors: null,
-    errorMessage: null,
-    successMessage: null,
-    formData: null,
-};
+const VerifyToken = () => {
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const [loading, setLoading] = useState(false);
+    const [message, setMessage] = useState("");
+    const token = searchParams?.get("token");
+    const hasVerifiedRef = useRef<string | null>(null);
 
-type tokenProp = {
-    token: string;
-};
+    useEffect(() => {
+        if (!token) {
+            setMessage("Missing token.");
+            return;
+        }
 
-const VerifyToken = ({ token }: tokenProp) => {
-    const [formState, formAction] = useActionState(
-        verifyTokenAction,
-        INITIAL_STATE
-    );
+        if (hasVerifiedRef.current === token) return;
+        hasVerifiedRef.current = token;
 
-    const apiErrors = formState?.apiErrors?.message;
-    const successMessage = formState?.successMessage;
+        let cancelled = false;
 
-    if (!token) return;
+        const exchangeToken = async () => {
+            try {
+                setLoading(true);
+                const data = await verifyService(token);
 
-    if (successMessage?.token_type) {
-        localStorage.setItem("accessToken", successMessage.access_token);
+                if (!data?.access_token) {
+                    setMessage(data?.message || "Invalid or expired token.");
+                    return;
+                }
 
-        redirect("/courses");
-    }
+                setLocalStorage(LOCAL_STORAGE_TOKEN, data.access_token);
+
+                router.replace("/courses");
+            } catch (error) {
+                if (!cancelled) {
+                    console.error("Error verifying token:", error);
+                    setMessage(
+                        "Something went wrong while verifying the token."
+                    );
+                }
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        };
+
+        exchangeToken();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [token, router]);
 
     return (
-        <div className="flex flex-col gap-6 my-20">
+        <div className="flex flex-col gap-10 my-20">
             <div className="flex flex-col items-center text-center">
                 <h1 className="text-2xl font-bold mb-1">
                     Logging in to STUDYNOTE AI
                 </h1>
                 <p className="text-muted-foreground text-balance"></p>
             </div>
-            <div className="grid gap-3">
-                <form className="p-6 md:p-8" action={formAction}>
-                    {apiErrors && <p className="text-red-500">{apiErrors}</p>}
-                    {successMessage && (
-                        <div>
-                            <p className="text-green-500">{successMessage}</p>
-                        </div>
-                    )}
-                    <Input
-                        id="token"
-                        type="hidden"
-                        name="token"
-                        defaultValue={token ?? ""}
-                        required
+
+            <div className="grid gap-5">
+                {loading && (
+                    <Loader
+                        size={32}
+                        color="bg-green-600"
+                        pulseColor="bg-green-400"
+                        message="Verifying Token..."
+                        animate-pulse-slow
                     />
-
-                    <Button type="submit" className="w-full">
-                        Verify Token
-                    </Button>
-                </form>
-                <Loader
-                    size={32}
-                    color="bg-green-600"
-                    pulseColor="bg-green-400"
-                    message="Verifying Token..."
-                    animate-pulse-slow
-                />
-
-                {/* TODO: PUT A LOADER HERE OR FEEDBACK */}
+                )}
+                {message && (
+                    <p className="text-amber-200 text-center">{message}</p>
+                )}
             </div>
         </div>
     );

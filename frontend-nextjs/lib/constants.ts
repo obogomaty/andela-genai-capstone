@@ -14,3 +14,9 @@ export const EDUCATIONAL_LEVELS = [
     { value: "Postgraduate", label: "Postgraduate" },
     { value: "General", label: "General" },
 ];
+
+const SNAI= 'SNAI:'
+
+export const LOCAL_STORAGE_USER = `${SNAI}user`;
+export const LOCAL_STORAGE_CONFIG = `${SNAI}AppConfig`;
+export const LOCAL_STORAGE_TOKEN = `${SNAI}accessToken`

@@ -1,13 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Toaster } from "@/components/ui/sonner";
+
 import { loginAction } from "@/services/actions";
-import Link from "next/link";
+import { getAppConfigFromLocalStorage } from "@/utils/localStorage";
 
 const INITIAL_STATE = {
     zodErrors: null,
@@ -19,11 +23,27 @@ const INITIAL_STATE = {
 
 export function LoginForm() {
     const [formState, formAction] = useActionState(loginAction, INITIAL_STATE);
+    const [token, setToken] = useState("");
+    const [mode, setMode] = useState("");
 
     const zodErrors = formState?.zodErrors;
     const apiErrors = formState?.apiErrors?.message;
     const successMessage = formState?.successMessage?.message;
-    const token = formState?.successMessage?.token;
+
+    const config = getAppConfigFromLocalStorage();
+
+    useEffect(() => {
+        if (config && config.mode === "demo") {
+            setToken(formState?.successMessage?.token);
+            setMode(config.mode);
+        }
+    }, [config, formState?.successMessage]);
+
+    useEffect(() => {
+        if (successMessage && config?.mode !== "demo") {
+            toast.success(successMessage);
+        }
+    }, [successMessage, config?.mode]);
 
     return (
         <form className="p-6 md:p-8" action={formAction}>
@@ -43,7 +63,7 @@ export function LoginForm() {
                         placeholder="user@example.com"
                         defaultValue={formState?.formData?.email ?? ""}
                         autoFocus
-                        aria-label='email'
+                        aria-label="email"
                         required
                     />
                     {zodErrors && <p className="text-red-500">{zodErrors}</p>}
@@ -53,18 +73,30 @@ export function LoginForm() {
                     Continue <ArrowRight />
                 </Button>
                 {apiErrors && <p className="text-red-500">{apiErrors}</p>}
-                {successMessage && (
-                    <div>
-                        <p className="text-green-500">{successMessage}</p>
+
+                <div className="flex flex-col items-center gap-2">
+                    {mode && (
+                        <p className="text-green-500 font-bold animate-pulse">
+                            {" "}
+                            App is running in DEMO MODE
+                        </p>
+                    )}
+                    {token && (
                         <p className="text-orange-500">
                             {" "}
                             <Link href={`/auth/verify?token=${token}`}>
                                 Click to Verify Token
                             </Link>
                         </p>
-                    </div>
-                )}
+                    )}
+                    {successMessage && !mode && (
+                        <div>
+                            <p className="text-green-500">{successMessage}</p>
+                        </div>
+                    )}
+                </div>
             </div>
+            <Toaster richColors position="top-center" />
         </form>
     );
 }
