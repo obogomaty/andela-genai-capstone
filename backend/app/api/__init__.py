@@ -13,6 +13,7 @@ from .v1 import (
     mcqs,
     vectorstore,
     learning_activities,
+    subscription_plans,
 )
 from .v1.chat import chat, threads
 from . import health, config, metrics
@@ -33,6 +34,7 @@ def register_routes(app: FastAPI, settings: AppSettings):
     v1.include_router(chat.router)
     v1.include_router(threads.router)
     v1.include_router(learning_activities.router)
+    v1.include_router(subscription_plans.router)
 
     unversioned.include_router(config.router)
     unversioned.include_router(health.router)

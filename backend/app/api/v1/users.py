@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, EmailStr
 
 from app.dependencies import get_current_user, get_user_service
+from app.enums import SubscriptionPlan
 from app.services import UserService
 from app.models import User
 
@@ -16,6 +17,7 @@ class UserInfo(BaseModel):
     id: str
     email: EmailStr
     name: str | None = None
+    plan: SubscriptionPlan
     educational_level: str | None = None
     last_login: datetime | None = None
     needs_onboarding: bool = False
@@ -25,6 +27,7 @@ class UserUpdateRequest(BaseModel):
     email: EmailStr | None = None
     name: str | None = None
     educational_level: str | None = None
+    plan: SubscriptionPlan
 
 
 def create_user_info(user: User) -> UserInfo:
