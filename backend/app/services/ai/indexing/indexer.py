@@ -17,6 +17,12 @@ from app.models.document import DocumentStatus
 from app import models
 from app.utils import generate_uuid
 
+from app.telemetry.metrics import (
+    record_document_indexing_start,
+    record_document_indexing_success,
+    record_document_indexing_failure,
+)
+
 from ..common import get_vector_store
 from ..search import BM25Cache
 
@@ -47,16 +53,20 @@ async def index_document(
 
     doc_store = KeyValStoreService(settings).get_store()
 
-    doc, path = None, None
+    doc, file_path = None, None
+    file_type = ""
 
     try:
-        doc, path = await _get_document(input.doc_id, repo)
+        doc, file_path = await _get_document(input.doc_id, repo)
+        file_type = file_path.suffix.lower().split(".")[1]
+
+        record_document_indexing_start(file_type)
 
         doc.status = DocumentStatus.PROCESSING
         # doc = await repo.update(doc.id, doc.model_dump(exclude={"id", "created_at", "updated_at"}))
         doc = await repo.update(doc.id, {"status": DocumentStatus.PROCESSING})
 
-        loader = _get_loader(path)
+        loader = _get_loader(file_path)
         docs = _get_valid_documents(sts, loader.load())
 
         _update_metadata(input, doc.filename, docs)
@@ -100,14 +110,22 @@ async def index_document(
         # doc.parent_chunk_ids = parent_ids
         doc.set_parent_chunks(parent_ids, parent_metadata)
         doc.status = DocumentStatus.COMPLETED
-        path.unlink(missing_ok=True)
+        file_path.unlink(missing_ok=True)
 
-        elapsed_time_seconds = (datetime.now() - started_at).total_seconds()
-        logger.info("Done indexing document {} in Duration {} sec", path.name, elapsed_time_seconds)
+        duration_seconds = (datetime.now() - started_at).total_seconds()
+        record_document_indexing_success(file_type=file_type, duration_seconds=duration_seconds)
+        logger.info(
+            "Done indexing document {} in Duration {} sec", file_path.name, duration_seconds
+        )
+
     except Exception as e:
-        elapsed_time_seconds = (datetime.now() - started_at).total_seconds()
+        duration_seconds = (datetime.now() - started_at).total_seconds()
+        record_document_indexing_failure(
+            file_type=file_type, duration_seconds=duration_seconds, error_type="unknown"
+        )
+
         logger.error(
-            "Error indexing document. Error: {} Duration: {} sec", str(e), elapsed_time_seconds
+            "Error indexing document. Error: {} Duration: {} sec", str(e), duration_seconds
         )
         if doc:
             doc.status = DocumentStatus.FAILED

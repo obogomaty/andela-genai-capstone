@@ -7,7 +7,7 @@ router = APIRouter(prefix="/metrics", tags=["metrics"])
 
 @router.get(
     "",
-    description="Prometheus metrics endpoint",
+    summary="Prometheus metrics scraping endpoint",
     response_class=PlainTextResponse,
 )
 async def metrics_endpoint():

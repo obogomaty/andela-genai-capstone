@@ -1,5 +1,6 @@
-from opentelemetry import metrics
 from opentelemetry.metrics import Counter, Histogram
+
+from .base import get_meter
 
 tokens_used_counter: Counter | None = None
 request_latency_histogram: Histogram | None = None
@@ -8,7 +9,7 @@ ai_error_counter: Counter | None = None
 ai_tool_usage_counter: Counter | None = None
 
 
-def init_metrics():
+def init_ai_metrics():
     global \
         tokens_used_counter, \
         request_latency_histogram, \
@@ -16,7 +17,7 @@ def init_metrics():
         ai_error_counter, \
         ai_tool_usage_counter
 
-    _meter = metrics.get_meter("ai.service")
+    _meter = get_meter()
 
     tokens_used_counter = _meter.create_counter(
         name="ai.tokens.used",
@@ -55,6 +56,7 @@ def record_ai_request(
     has_tool_use: bool = False,
 ):
     if tokens_used_counter is not None:
+        print("Tracking token usage")
         tokens_used_counter.add(
             total_tokens,
             {

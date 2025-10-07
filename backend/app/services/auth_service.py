@@ -52,6 +52,13 @@ class AuthService:
         now = datetime.now(timezone.utc)
         exp = now + timedelta(seconds=self.settings.ACCESS_TOKEN_EXPIRY_SECONDS)
 
+        user = await self.users_repo.get(auth_token.user_id)
+        if user is not None:
+            user.login()
+            await self.users_repo.update(
+                user.id, user.model_dump(include={"last_login", "login_count"})
+            )
+
         payload = {
             "sub": auth_token.user_id,
             "user_id": auth_token.user_id,
