@@ -4,7 +4,12 @@ from typing import Any
 from pathlib import Path
 
 from langchain_core.document_loaders import BaseLoader
-from langchain_community.document_loaders import PyPDFLoader, TextLoader, UnstructuredMarkdownLoader
+from langchain_community.document_loaders import (
+    PyPDFLoader,
+    TextLoader,
+    UnstructuredMarkdownLoader,
+    Docx2txtLoader,
+)
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 
@@ -34,6 +39,7 @@ LOADER_MAPPING: dict[str, type[BaseLoader]] = {
     ".pdf": PyPDFLoader,
     ".txt": TextLoader,
     ".md": UnstructuredMarkdownLoader,
+    ".docx": Docx2txtLoader,
 }
 
 
@@ -120,9 +126,7 @@ async def index_document(
 
     except Exception as e:
         duration_seconds = (datetime.now() - started_at).total_seconds()
-        record_document_indexing_failure(
-            file_type=file_type, duration_seconds=duration_seconds, error_type="unknown"
-        )
+        record_document_indexing_failure(file_type=file_type, error_type="unknown")
 
         logger.error(
             "Error indexing document. Error: {} Duration: {} sec", str(e), duration_seconds
