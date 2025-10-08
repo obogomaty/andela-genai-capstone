@@ -33,16 +33,26 @@ from app.services.adaptive_schedulers import create_scheduler
 from app.services.ai.chat.service import ChatService
 
 from app.services.ai.generators import FlashcardGenerator, MCQGenerator
-from app.services.ai.common import get_llm as create_chat_model
+from app.services.ai.common import (
+    get_llm as create_chat_model,
+    get_vector_store as create_vector_store,
+)
 from app.services.ai import PromptInjectionFirewall
 from app.services.cache import CacheService, create_cache_service
 from app.database import get_session
 
+from langchain_core.vectorstores import VectorStore
 from langchain_core.stores import BaseStore
 
+AppSettingsDep = Annotated[AppSettings, Depends(get_settings)]
 
-def get_kv_store(settings: Annotated[AppSettings, Depends(get_settings)]) -> BaseStore[str, bytes]:
+
+def get_kv_store(settings: AppSettingsDep) -> BaseStore[str, bytes]:
     return KeyValStoreService(settings).get_store()
+
+
+def get_vector_store(settings: AppSettingsDep) -> VectorStore:
+    return create_vector_store(settings)
 
 
 def get_cache_provider(settings: Annotated[AppSettings, Depends(get_settings)]) -> CacheService:
@@ -131,8 +141,15 @@ def get_document_service(
     document_repository: Annotated[DocumentRepository, Depends(get_document_repository)],
     settings: Annotated[AppSettings, Depends(get_settings)],
     kv_store: Annotated[BaseStore[str, bytes], Depends(get_kv_store)],
+    vector_store: Annotated[VectorStore, Depends(get_vector_store)],
 ) -> DocumentService:
-    return DocumentService(settings, course_repository, document_repository, kv_store)
+    return DocumentService(
+        settings=settings,
+        course_repo=course_repository,
+        document_repo=document_repository,
+        doc_store=kv_store,
+        vector_store=vector_store,
+    )
 
 
 def get_learning_activity_service(

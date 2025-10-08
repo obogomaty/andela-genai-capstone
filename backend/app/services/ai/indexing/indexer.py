@@ -110,12 +110,14 @@ async def index_document(
         # compressed = zlib.compress(json_data.encode("utf-8"))
         # doc_store.mset(list(zip([f"{input.doc_id}_children_2"], [compressed])))
         _ = vector_store.delete(where={"doc_id": input.doc_id})
-        _ = vector_store.add_documents(documents=child_chunks)
+        child_ids = vector_store.add_documents(documents=child_chunks)
 
         logger.debug("Parent chunk IDs: {}", parent_ids)
         # doc.parent_chunk_ids = parent_ids
         doc.set_parent_chunks(parent_ids, parent_metadata)
+        doc.set_child_chunks(child_ids)
         doc.status = DocumentStatus.COMPLETED
+
         file_path.unlink(missing_ok=True)
 
         duration_seconds = (datetime.now() - started_at).total_seconds()

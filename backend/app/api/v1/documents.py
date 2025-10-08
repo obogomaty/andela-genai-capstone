@@ -1,15 +1,20 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, BackgroundTasks
+from fastapi import APIRouter, Depends, BackgroundTasks, status
 from fastapi.responses import JSONResponse
 
-from app.dependencies import get_current_user, get_document_repository
-from app.models.user import User
+from app.dependencies import get_current_user, get_document_repository, get_document_service
+from app.models import User
+from app.services import DocumentService
 from app.services.ai.indexing import DocumentProcessInput
 from app.tasks import document_processor
 from app.repositories import DocumentRepository
+from app.exceptions import DocumentNotFoundException
 
 router = APIRouter(prefix="/documents", tags=["documents"])
+
+DocumentServiceDep = Annotated[DocumentService, Depends(get_document_service)]
+CurrentUserDep = Annotated[User, Depends(get_current_user)]
 
 
 @router.post(
@@ -50,3 +55,24 @@ async def process_document(
         status_code=status,
         content={"message": message, "status": doc.status},
     )
+
+
+@router.delete("/{id}", summary="Delete document", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_document(
+    id: str,
+    background_tasks: BackgroundTasks,
+    service: DocumentServiceDep,
+    current_user: CurrentUserDep,
+):
+    try:
+        await service.delete_document(user_id=current_user.id, id=id)
+    except DocumentNotFoundException:
+        return JSONResponse(
+            status_code=404,
+            content={"message": "Document not found"},
+        )
+    except Exception:
+        return JSONResponse(
+            status_code=500,
+            content={"message": "Internal server error"},
+        )

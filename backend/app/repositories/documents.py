@@ -50,3 +50,8 @@ class DocumentRepository(GenericRepository[Document]):
         )
         result = await self.session.execute(statement)
         return result.scalars().all()
+
+    async def get_by_owner(self, user_id: str, id: str) -> Document | None:
+        statement = select(Document).where(Document.user_id == user_id).where(Document.id == id)
+        result = await self.session.execute(statement)
+        return result.scalar_one_or_none()

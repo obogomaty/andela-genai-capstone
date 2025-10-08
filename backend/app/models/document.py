@@ -12,6 +12,8 @@ from .base import BaseModel
 class MetadataKeys(StrEnum):
     PARENT_CHUNK_IDS = "parent_chunk_ids"
     PARENT_CHUNK_METADATA = "parent_chunk_metadata"
+    CHILD_CHUNK_IDS = "child_chunk_ids"
+    CHILD_CHUNK_METADATA = "child_chunk_metadata"
 
 
 class Document(BaseModel, table=True):
@@ -55,4 +57,13 @@ class Document(BaseModel, table=True):
     def get_parent_chunks(self) -> tuple[list[str], list[dict[str, Any]]]:
         ids = self.metadata_.get(MetadataKeys.PARENT_CHUNK_IDS, [])
         metadata = self.metadata_.get(MetadataKeys.PARENT_CHUNK_METADATA, [])
+        return ids, metadata
+
+    def set_child_chunks(self, ids: list[str], metadata: dict[str, Any] | None = None):
+        self.metadata_[MetadataKeys.CHILD_CHUNK_IDS] = ids
+        self.metadata_[MetadataKeys.CHILD_CHUNK_METADATA] = metadata or []
+
+    def get_child_chunks(self) -> tuple[list[str], list[dict[str, Any]]]:
+        ids = self.metadata_.get(MetadataKeys.CHILD_CHUNK_IDS, [])
+        metadata = self.metadata_.get(MetadataKeys.CHILD_CHUNK_METADATA, [])
         return ids, metadata

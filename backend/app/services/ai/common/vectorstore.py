@@ -9,6 +9,7 @@ from .embeddings import get_embeddings
 _store_client: VectorStore | None = None
 
 
+# TODO: rename to create_vector_store
 def get_vector_store(settings: AppSettings) -> VectorStore:
     global _store_client
 

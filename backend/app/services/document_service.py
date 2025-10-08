@@ -4,6 +4,7 @@ from fastapi import UploadFile, HTTPException, BackgroundTasks
 import aiofiles
 
 from langchain_core.documents import Document as LangchainDocument
+from langchain_core.vectorstores import VectorStore
 
 from app.logger import logger
 from app.models import Document
@@ -11,8 +12,9 @@ from app.models.document import DocumentStatus
 from app.repositories import CourseRepository, DocumentRepository
 from app.config import AppSettings
 from app.utils import compute_file_hash, generate_uuid
-from app.exceptions import FileValidationException
+from app.exceptions import FileValidationException, DocumentNotFoundException
 from app import tasks
+from app.services.ai.search import BM25Cache
 
 from .kv_store import Store
 
@@ -20,16 +22,19 @@ from .kv_store import Store
 class DocumentService:
     def __init__(
         self,
+        *,
         settings: AppSettings,
         course_repo: CourseRepository,
         document_repo: DocumentRepository,
-        store: Store,
+        doc_store: Store,
+        vector_store: VectorStore,
     ):
         self.settings = settings
         self.course_repo = course_repo
         self.document_repo = document_repo
         self.upload_dir = settings.upload.DIR
-        self.store = store
+        self.doc_store = doc_store
+        self.vector_store = vector_store
 
     def _validate_file(self, file: UploadFile) -> None:
         """Validate uploaded file"""
@@ -193,6 +198,24 @@ class DocumentService:
             background_tasks,
         )
 
+    async def delete_document(self, user_id: str, id: str) -> None:
+        logger.info("Deleting document", user_id=user_id, id=id)
+        doc = await self.document_repo.get_by_owner(user_id, id)
+        if doc is None:
+            raise DocumentNotFoundException(f"Document with id {id} not found")
+
+        ids, _ = doc.get_child_chunks()
+
+        deleted = await self.vector_store.adelete(ids)
+        logger.debug(f"Document deleted from vector store: {deleted}", doc_id=doc.id)
+
+        await self.doc_store.amdelete(doc.parent_chunk_ids)
+
+        await BM25Cache.delete_child_chunks(self.doc_store, doc.id)
+
+        deleted = await self.document_repo.delete(id)
+        logger.debug(f"Document deleted from database: {deleted}", doc_id=doc.id)
+
     async def get_course_documents(self, course_id: str) -> list[Document]:
         """Get all documents for a course"""
         return await self.document_repo.get_by_course_id(course_id)
@@ -216,7 +239,7 @@ class DocumentService:
                 f"Retrieved parent chunks ids for doc {index + 1}/{len(documents)}: {doc.parent_chunk_ids}"
             )
             ids, metadata = doc.get_parent_chunks()
-            b = await self.store.amget(ids)
+            b = await self.doc_store.amget(ids)
             z = zip(b, metadata)
             contents.extend(
                 [

@@ -45,6 +45,15 @@ class BM25Cache:
         # await redis_client.set(key, compressed, ex=ttl_seconds)
 
     @staticmethod
+    async def delete_child_chunks(
+        store: BaseStore[str, bytes],
+        doc_id: str,
+    ) -> None:
+        key = BM25Cache._get_key(doc_id)
+
+        await store.amdelete([key])
+
+    @staticmethod
     async def load_child_chunks(store: BaseStore[str, bytes], doc_id: str) -> list[Document] | None:
         """Load child chunks from Redis."""
         key = BM25Cache._get_key(doc_id)
