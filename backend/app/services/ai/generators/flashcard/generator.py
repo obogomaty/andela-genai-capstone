@@ -27,8 +27,8 @@ class FlashcardGenerator(BaseGenerator[FlashcardDeck]):
 
     @override
     def extract_items_for_saving(self, output: FlashcardDeck) -> list[Flashcard]:
-        return output.cards
+        return output.items
 
     @override
     def get_empty_response(self) -> FlashcardDeck:
-        return FlashcardDeck(cards=[])
+        return FlashcardDeck(items=[])

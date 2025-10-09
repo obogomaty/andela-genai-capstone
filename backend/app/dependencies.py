@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, TypeAlias
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -286,3 +286,8 @@ async def get_current_user(
         raise HTTPException(status_code=404, detail="User not found")
 
     return user
+
+
+FlashcardGeneratorDep: TypeAlias = Annotated[FlashcardGenerator, Depends(get_flashcard_generator)]
+MCQGeneratorDep: TypeAlias = Annotated[MCQGenerator, Depends(get_mcq_generator)]
+CurrentUserDep: TypeAlias = Annotated[User, Depends(get_current_user)]

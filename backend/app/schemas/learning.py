@@ -47,7 +47,7 @@ class Flashcard(LearningActivity):
 
 
 class FlashcardDeck(BaseModel):
-    cards: list[Flashcard]
+    items: list[Flashcard]
 
 
 class MCQChoice(BaseModel):

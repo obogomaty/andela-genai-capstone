@@ -1,6 +1,6 @@
 from typing import Annotated, TypeAlias
 
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
 from loguru import logger
@@ -13,8 +13,7 @@ from app.dependencies import (
 )
 from app.services import LearningActivityService
 from app.services.ai.generators import FlashcardGenerator
-from app.schemas.learning import Flashcard, GenerationInput
-from app.schemas.types import OptionalDocumentIDs, NumGeneratedItems
+from app.schemas.learning import Flashcard
 from app.schemas.types import UUID_Path_Param
 
 
@@ -94,35 +93,4 @@ async def delete_flashcard(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Flashcard not found",
-        )
-
-
-@router.post("/courses/{id}/generate_flashcards", summary="Generate flashcards for a course")
-async def generate_flashcard(
-    id: UUID_Path_Param,
-    current_user: Annotated[User, Depends(get_current_user)],
-    background_tasks: BackgroundTasks,
-    generator: FlashcardGeneratorDep,
-    num_items: NumGeneratedItems = 10,
-    document_ids: OptionalDocumentIDs = None,
-):
-    try:
-        input = GenerationInput(
-            user_id=current_user.id,
-            course_id=id,
-            document_ids=document_ids or [],
-            num_items=num_items,
-        )
-
-        response = await generator.generate(
-            input=input,
-            background_tasks=background_tasks,
-        )
-        return response
-    except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e),
         )

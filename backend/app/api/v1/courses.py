@@ -7,10 +7,17 @@ from pydantic import BaseModel, Field
 from app.logger import logger
 from app.dependencies import get_current_user
 from app.models import User
-from app.dependencies import get_course_service, get_document_service
+from app.dependencies import (
+    get_course_service,
+    get_document_service,
+    CurrentUserDep,
+    FlashcardGeneratorDep,
+    MCQGeneratorDep,
+)
 from app.services import CourseService, DocumentService
-from app.enums import DocumentStatus
+from app.enums import DocumentStatus, LearningActivityType
 from app.exceptions import FileValidationException
+from app.schemas.learning import GenerationInput
 
 router = APIRouter(prefix="/courses", tags=["courses"])
 
@@ -161,3 +168,38 @@ async def get_course_documents(
     documents = await document_service.get_course_documents(id)
 
     return [DocumentResponse.model_validate(doc.model_dump()) for doc in documents]
+
+
+class GenerateInput(BaseModel):
+    num_items: int = Field(default=10, ge=1, le=50, description="Number of items to generate")
+    type: LearningActivityType = Field(description="Type of learning activity")
+    document_ids: list[str] = Field(default=[], description="List of document IDs")
+
+
+@router.post(
+    "/{id}/generate-learning-activities",
+    summary="Generate learning activities such as flashcards or multiple choice questions, etc.",
+)
+async def generate(
+    id: str,
+    data: GenerateInput,
+    current_user: CurrentUserDep,
+    flashcard_generator: FlashcardGeneratorDep,
+    mcq_generator: MCQGeneratorDep,
+    background_tasks: BackgroundTasks,
+):
+    input = GenerationInput(
+        user_id=current_user.id,
+        course_id=id,
+        document_ids=data.document_ids,
+        num_items=data.num_items,
+    )
+    generator = (
+        flashcard_generator if data.type == LearningActivityType.FLASHCARD else mcq_generator
+    )
+    items = await generator.generate(
+        input=input,
+        background_tasks=background_tasks,
+    )
+
+    return items

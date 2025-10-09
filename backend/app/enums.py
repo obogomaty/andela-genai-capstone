@@ -45,7 +45,6 @@ class DocumentStatus(StrEnum):
 class LearningActivityType(StrEnum):
     FLASHCARD = "flashcard"
     MCQ = "mcq"
-    QUIZ = "quiz"
 
 
 class ActivityCreator(StrEnum):
