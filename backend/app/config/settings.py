@@ -33,6 +33,7 @@ class AppSettings(BaseSettings):
     ]  # dev, staging, prod
     API_PREFIX: Annotated[str, Field(alias="APP_API_PREFIX", default="")]
     DEMO_MODE: Annotated[bool, Field(alias="APP_DEMO_MODE", default=False)]
+    ENABLE_RATE_LIMITING: Annotated[bool, Field(default=True)]
 
     DEBUG: Annotated[bool, Field(default=False)]
 

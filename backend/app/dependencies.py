@@ -268,13 +268,14 @@ security = HTTPBearer()
 
 
 async def get_current_user(
+    settings: AppSettingsDep,
     credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)],
     auth_service: Annotated[AuthService, Depends(get_auth_service)],
     user_service: Annotated[UserService, Depends(get_user_service)],
 ) -> User:
     token = credentials.credentials
 
-    user_id = await auth_service.verify_jwt(token)
+    user_id = await AuthService.verify_jwt(settings, token)
 
     if not user_id:
         raise HTTPException(status_code=401, detail="Invalid token")

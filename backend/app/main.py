@@ -14,6 +14,7 @@ from app.exceptions import register_exception_handlers
 from app.schemas import ErrorResponse
 from app.services import ai
 from app.telemetry import setup as telemetry_setup, shutdown as telemetry_shutdown
+from app.utils.rate_limiting import limiter
 
 settings = get_settings()
 configure_logger(settings)
@@ -43,7 +44,8 @@ app = FastAPI(
     responses={422: {"model": ErrorResponse}},
     swagger_ui_parameters={"docExpansion": "none"},
 )
+app.state.limiter = limiter
 
-register_exception_handlers(app)
 register_middlewares(app, settings)
+register_exception_handlers(app)
 register_routes(app, settings)

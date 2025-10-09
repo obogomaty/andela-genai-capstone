@@ -74,12 +74,13 @@ class AuthService:
 
         return jwt_token
 
-    async def verify_jwt(self, jwt_token: str) -> str | None:
+    @staticmethod
+    async def verify_jwt(settings: AppSettings, jwt_token: str) -> str | None:
         try:
             payload = jwt.decode(
                 jwt_token,
-                self.settings.JWT_SECRET_KEY.get_secret_value(),
-                algorithms=[self.settings.JWT_ALGORITHM],
+                settings.JWT_SECRET_KEY.get_secret_value(),
+                algorithms=[settings.JWT_ALGORITHM],
             )
             return payload.get("sub")
         except jwt.InvalidTokenError:

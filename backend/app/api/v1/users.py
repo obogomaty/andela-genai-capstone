@@ -1,14 +1,14 @@
 from typing import Annotated
 from datetime import datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, EmailStr
 
 from app.dependencies import get_current_user, get_user_service
 from app.enums import SubscriptionPlan
 from app.services import UserService
 from app.models import User
-
+from app.utils.rate_limiting import conditional_limiter
 
 router = APIRouter(prefix="/users", tags=["user"])
 
@@ -38,7 +38,10 @@ def create_user_info(user: User) -> UserInfo:
 
 
 @router.get("/me", summary="Get current user", response_model=UserInfo)
-async def get_current_user_info(current_user: Annotated[User, Depends(get_current_user)]):
+@conditional_limiter("5/minute")
+async def get_current_user_info(
+    request: Request, current_user: Annotated[User, Depends(get_current_user)]
+):
     return create_user_info(current_user)
 
 

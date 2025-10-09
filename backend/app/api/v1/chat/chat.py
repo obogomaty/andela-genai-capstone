@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, status
+from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Request, status
 
 from app.models import User
 from app.dependencies import get_current_user, get_chat_service
@@ -8,12 +8,15 @@ from app.services.ai.chat.service import ChatService
 from app.services.ai.exceptions import PromptInjectionException
 from app.schemas import ChatRequest, ChatResponse
 from app.schemas.types import UUID_Query_Param
+from app.utils.rate_limiting import conditional_limiter
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 
 @router.post("", response_model=ChatResponse)
+@conditional_limiter("60/minute")
 async def chat(
+    request: Request,
     data: ChatRequest,
     course_id: UUID_Query_Param,
     background_tasks: BackgroundTasks,
