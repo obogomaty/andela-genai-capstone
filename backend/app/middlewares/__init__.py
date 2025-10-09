@@ -1,12 +1,13 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi.middleware import SlowAPIMiddleware
 
 from app.config import AppSettings, get_settings
 from app.services import AuthService
+from .course_access_middleware import course_access
 
 
-async def add_user_to_request(request: Request, call_next):
+async def add_user_to_request(request: Request, call_next) -> Response:
     user_id = None
     auth_header = request.headers.get("Authorization")
 
@@ -24,6 +25,7 @@ async def add_user_to_request(request: Request, call_next):
 
 def register_middlewares(app: FastAPI, settings: AppSettings):
     _add_cors(app, settings)
+    app.middleware("http")(course_access)
     app.middleware("http")(add_user_to_request)
     app.add_middleware(SlowAPIMiddleware)
 

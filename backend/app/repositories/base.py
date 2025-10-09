@@ -9,28 +9,22 @@ T = TypeVar("T", bound=SQLModel)
 
 class Repository(ABC, Generic[T]):
     @abstractmethod
-    async def create(self, record: T) -> T:
-        pass
+    async def create(self, record: T) -> T: ...
 
     @abstractmethod
-    async def get(self, id: str) -> T | None:
-        pass
+    async def get(self, id: str) -> T | None: ...
 
     @abstractmethod
-    async def update(self, id: str, updates: dict[str, Any]) -> T | None:
-        pass
+    async def update(self, id: str, updates: dict[str, Any]) -> T | None: ...
 
     @abstractmethod
-    async def delete(self, id: str) -> bool:
-        pass
+    async def delete(self, id: str) -> bool: ...
 
     @abstractmethod
-    async def list(self, skip: int = 0, limit: int = 100) -> Sequence[T]:
-        pass
+    async def list(self, skip: int = 0, limit: int = 100) -> Sequence[T]: ...
 
     @abstractmethod
-    async def get_by_ids(self, ids: List[str]) -> Sequence[T]:
-        pass
+    async def get_by_ids(self, ids: List[str]) -> Sequence[T]: ...
 
 
 class GenericRepository(Repository[T]):
