@@ -1,0 +1,94 @@
+"use client";
+
+import { Card, CardContent } from "@/components/ui/card";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+    MoreVertical,
+    Lock,
+    Calendar,
+    FileText,
+    Pencil,
+    Trash2,
+} from "lucide-react";
+
+export interface CourseCardProps {
+    id: string;
+    name: string;
+    description?: string;
+    educational_level: string;
+    user_id: string;
+    onEdit?: () => void;
+    onDelete?: () => void;
+    onClick?: () => void;
+}
+
+const CourseCard = ({
+    name,
+    description = "No description available",
+    educational_level,
+    user_id,
+    onEdit,
+    onDelete,
+    onClick,
+}: CourseCardProps) => {
+    return (
+        <Card
+            onClick={onClick}
+            className="p-4 rounded-2xl cursor-pointer shadow-sm border hover:border-sky-600 hover:shadow-md transition w-full max-w-sm"
+        >
+            <div className="flex items-start justify-between">
+                <div className="flex items-center justify-center w-12 h-12 rounded-full bg-green-100">
+                    <FileText className="text-green-700 w-6 h-6" />
+                </div>
+
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <button className="text-gray-500 hover:text-gray-700">
+                            <MoreVertical className="w-5 h-5" />
+                        </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                        align="end"
+                        className="w-48 rounded-xl shadow-lg"
+                    >
+                        <DropdownMenuItem
+                            onClick={onEdit}
+                            className="flex items-center gap-2 text-gray-700 hover:text-gray-900 cursor-pointer"
+                        >
+                            <Pencil className="w-4 h-4 text-purple-700" />
+                            <span>Edit Course</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            onClick={onDelete}
+                            className="flex items-center gap-2 text-red-600 hover:text-red-700 cursor-pointer"
+                        >
+                            <Trash2 className="w-4 h-4" />
+                            <span>Delete Course</span>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+
+            <CardContent className="p-0 mt-3">
+                <h3 className="font-semibold text-gray-900">{name}</h3>
+                <p className="text-sm text-gray-500">{description}</p>
+
+                <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                    <span className="flex items-center gap-1">
+                        <Calendar className="w-4 h-4" /> {educational_level}
+                    </span>
+                    <span className="flex items-center gap-1">
+                        <Lock className="w-4 h-4" /> Owner: {user_id}...
+                    </span>
+                </div>
+            </CardContent>
+        </Card>
+    );
+};
+
+export default CourseCard;

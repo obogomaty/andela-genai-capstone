@@ -25,22 +25,24 @@ const ChatInput = ({ onSubmit }: ChatInputProps) => {
         <form
             onSubmit={submit}
             onKeyDown={handleKeyDown}
-            className="flex flex-col gap-2 items-end border-2 p-4 rounded-3xl"
+            className="sticky bottom-5 flex items-center w-full max-w-3xl mx-auto bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 shadow-md rounded-full px-4 py-2 transition-all duration-200"
         >
             <textarea
                 {...register("message", {
                     required: true,
                     validate: (value) => value.trim().length > 0,
                 })}
-                className="w-full border-0 rounded-md focus:outline-0 resize-none"
+                className="flex-1 bg-transparent text-gray-900 dark:text-gray-100 placeholder-gray-500 px-3 py-2 resize-none focus:outline-none focus:ring-0 text-sm leading-6"
                 placeholder="Ask anything about this course"
                 maxLength={1000}
+                rows={1}
                 autoFocus
+                autoComplete="off"
             />
             <Button
-                disabled={!formState.isValid}
                 type="submit"
-                className="rounded-full w-9 h-9 mt-2"
+                disabled={!formState.isValid}
+                className="flex items-center justify-center w-9 h-9 rounded-full bg-sky-500 hover:bg-sky-600 text-white shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 <FaArrowUp />
             </Button>

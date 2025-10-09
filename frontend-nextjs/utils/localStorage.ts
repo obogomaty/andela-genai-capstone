@@ -1,5 +1,8 @@
-import { LOCAL_STORAGE_CONFIG,LOCAL_STORAGE_TOKEN,
-    LOCAL_STORAGE_USER, } from '@/lib/constants';
+import {
+    LOCAL_STORAGE_CONFIG,
+    LOCAL_STORAGE_TOKEN,
+    LOCAL_STORAGE_USER,
+} from "@/lib/constants";
 
 export const isBrowser = typeof window !== "undefined";
 
@@ -26,6 +29,14 @@ export const getUserFromLocalStorage = () => {
 export const getTokenFromLocalStorage = () => {
     const token = getLocalStorage(LOCAL_STORAGE_TOKEN);
     return token || "";
+};
+
+export const setTokenToLocalStorage = (token: string) => {
+    setLocalStorage(LOCAL_STORAGE_TOKEN, token);
+};
+
+export const clearTokenFromLocalStorage = () => {
+    clearLocalStorage(LOCAL_STORAGE_TOKEN);
 };
 
 export const getAppConfigFromLocalStorage = () => {

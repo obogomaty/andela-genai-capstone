@@ -3,8 +3,8 @@ import Image from "next/image";
 import { useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { getConfig } from "@/services/settings";
-import { clearLocalStorage, setLocalStorage } from '@/utils/localStorage';
-import { LOCAL_STORAGE_CONFIG } from '@/lib/constants';
+import { clearLocalStorage, setLocalStorage } from "@/utils/localStorage";
+import { LOCAL_STORAGE_CONFIG } from "@/lib/constants";
 
 const Layout = ({
     children,

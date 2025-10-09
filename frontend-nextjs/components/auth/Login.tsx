@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Toaster } from "@/components/ui/sonner";
 
 import { loginAction } from "@/services/actions";
 import { getAppConfigFromLocalStorage } from "@/utils/localStorage";
@@ -96,7 +95,6 @@ export function LoginForm() {
                     )}
                 </div>
             </div>
-            <Toaster richColors position="top-center" />
         </form>
     );
 }

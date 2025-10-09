@@ -5,14 +5,16 @@ declare global {
         educational_level: string;
         description?: string;
         user_id: string;
+        onSuccess?: ()=>void
     };
 
     type Course = {
         id: string;
         name: string;
         educational_level: string;
-        description: string;
+        description?: string;
         user_id: string;
+        message?: string;
     };
 
     type LoginFormData = {

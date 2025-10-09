@@ -1,14 +1,16 @@
-"use client";
-
+import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 
-import InputField from "@/components/forms/InputField";
+import { courseService } from "@/services/course";
+import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
-import { minLength } from "zod";
+import InputField from "@/components/forms/InputField";
 import SelectField from "@/components/forms/SelectField";
 import { EDUCATIONAL_LEVELS } from "@/lib/constants";
 
-const CreateCourse = () => {
+const CreateCourseForm = ({ onSuccess }: { onSuccess?: () => void }) => {
+    const { user } = useAuth();
+
     const {
         register,
         handleSubmit,
@@ -27,16 +29,20 @@ const CreateCourse = () => {
 
     const onSubmit = async (data: CourseFormData) => {
         try {
-            console.log({ ...data, user_id: "1" });
+            const payload = { ...data, user_id: user?.id || "1" };
+            await courseService.createCourse(payload);
+
+            toast.success("Course created successfully!");
             reset();
+            onSuccess?.();
         } catch (error) {
             console.log(error);
+            // handleAPIError(error);
         }
     };
 
     return (
-        <>
-            <h1>Create Course</h1>
+        <div className="space-y-4">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 <InputField
                     name="name"
@@ -45,13 +51,14 @@ const CreateCourse = () => {
                     placeholder="Enter course name"
                     validation={{
                         required: "Course name is required",
-                        minLength: minLength(
-                            3,
-                            "Course name must be at least 3 characters"
-                        ),
+                        minLength: {
+                            value: 3,
+                            message: "At least 3 characters",
+                        },
                     }}
                     error={errors.name}
                 />
+
                 <SelectField
                     name="educational_level"
                     label="Educational Level"
@@ -67,7 +74,7 @@ const CreateCourse = () => {
                     type="textarea"
                     label="Course Description"
                     register={register}
-                    placeholder="Enter course Description"
+                    placeholder="Enter course description"
                 />
 
                 <Button
@@ -78,8 +85,8 @@ const CreateCourse = () => {
                     {isSubmitting ? "Creating Course..." : "Create Course"}
                 </Button>
             </form>
-        </>
+        </div>
     );
 };
 
-export default CreateCourse;
+export default CreateCourseForm;

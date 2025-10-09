@@ -1,3 +1,6 @@
+import { redirectToLogin } from "@/utils/auth";
+import { safeFetch } from "./safeFetch";
+
 type NextFetchRequestConfig = {
     revalidate?: number | false;
     tags?: string[];
@@ -10,10 +13,24 @@ export interface FetchAPIOptions {
     next?: NextFetchRequestConfig;
 }
 
-export async function fetchAPI(url: string, options: FetchAPIOptions) {
+export class APIError extends Error {
+    status: number;
+    data: any;
+
+    constructor(status: number, message: string, data?: any) {
+        super(message);
+        this.status = status;
+        this.data = data;
+    }
+}
+
+export async function fetchAPI<T>(
+    url: string,
+    options: FetchAPIOptions
+): Promise<T> {
     const { method, token, body, next } = options;
 
-    const headers: RequestInit & { next?: NextFetchRequestConfig } = {
+    const requestConfig: RequestInit & { next?: NextFetchRequestConfig } = {
         method,
         headers: {
             "Content-Type": "application/json",
@@ -22,13 +39,57 @@ export async function fetchAPI(url: string, options: FetchAPIOptions) {
         ...(body && { body: JSON.stringify(body) }),
         ...(next && { next }),
     };
-    
-    try {
-        const response = await fetch(url, headers);
 
-        return await response.json();
+    try {
+        const response = await fetch(url, requestConfig);
+        const contentType = response.headers.get("content-type");
+        const data = contentType?.includes("application/json")
+            ? await response.json()
+            : await response.text();
+
+        if (!response.ok) {
+            const message =
+                (data as any)?.message ||
+                response.statusText ||
+                "Unknown error";
+            if (response.status === 401 || response.status === 403) {
+                redirectToLogin();
+            }
+            throw new Error(message);
+        }
+
+        return data as T;
     } catch (error) {
-        console.error(`Error ${method} data:`, error);
+        // logDevError(`[fetchAPI] ${method} ${url} failed`, error);
+        if (error instanceof APIError) throw error;
         throw error;
     }
+}
+
+export function createAPIClient(baseURL: string, token?: string) {
+    return {
+        get: <T>(endpoint: string, next?: FetchAPIOptions["next"]) =>
+            safeFetch<T>(`${baseURL}${endpoint}`, {
+                method: "GET",
+                token,
+                next,
+            }),
+
+        post: <T>(endpoint: string, body?: Record<string, unknown>) =>
+            safeFetch<T>(`${baseURL}${endpoint}`, {
+                method: "POST",
+                body,
+                token,
+            }),
+
+        put: <T>(endpoint: string, body?: Record<string, unknown>) =>
+            safeFetch<T>(`${baseURL}${endpoint}`, {
+                method: "PUT",
+                body,
+                token,
+            }),
+
+        delete: <T>(endpoint: string) =>
+            safeFetch<T>(`${baseURL}${endpoint}`, { method: "DELETE", token }),
+    };
 }

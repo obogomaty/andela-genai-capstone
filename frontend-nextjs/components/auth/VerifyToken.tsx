@@ -39,7 +39,7 @@ const VerifyToken = () => {
 
                 setLocalStorage(LOCAL_STORAGE_TOKEN, data.access_token);
 
-                router.replace("/courses");
+                router.replace("/dashboard");
             } catch (error) {
                 if (!cancelled) {
                     console.error("Error verifying token:", error);
