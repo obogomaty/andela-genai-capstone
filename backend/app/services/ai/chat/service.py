@@ -28,6 +28,7 @@ from app.repositories import (
     DocumentRepository,
     AITokenTrackerRepository,
     ChatThreadRepository,
+    LearningActivityRepository,
 )
 from app.services import DocumentService
 from app.services.ai.common import get_vector_store
@@ -41,6 +42,7 @@ from app.schemas.chat import ChatRequest
 
 from .prompts import get_system_prompt
 from .history import get_chat_history
+from .tools import create_flashcard_tool
 
 from app.telemetry.metrics import record_ai_request
 from app.telemetry.tracing import trace_ai_operation, add_llm_span_attributes
@@ -56,6 +58,7 @@ class ChatService(TokenUsageTrackerMixin):
         course_repo: CourseRepository,
         document_repo: DocumentRepository,
         chat_thread_repo: ChatThreadRepository,
+        learning_activity_repo: LearningActivityRepository,
         document_service: DocumentService,
         token_tracker_repo: AITokenTrackerRepository,
         prompt_injection_firewall: PromptInjectionFirewall,
@@ -65,6 +68,7 @@ class ChatService(TokenUsageTrackerMixin):
         self.course_repo = course_repo
         self.document_repo = document_repo
         self.thread_repo = chat_thread_repo
+        self.learning_activity_repo = learning_activity_repo
         self.document_service = document_service
         self.token_tracker_repo = token_tracker_repo
         self.llm = chat_model
@@ -88,7 +92,7 @@ class ChatService(TokenUsageTrackerMixin):
 
         processed_message = self.sanitize_input(user_id, course_id, request.message)
         thread_id = await self.get_thread_id(user_id, course_id, request)
-        prompt = self.build_prompt(course, request.persona)
+        prompt = self.build_prompt(user_id, course, request.persona)
         tools = await self.build_tools(course_id)
 
         agent = create_tool_calling_agent(self.llm, tools, prompt)
@@ -179,8 +183,10 @@ class ChatService(TokenUsageTrackerMixin):
 
         return processed_message
 
-    def build_prompt(self, course: Course, persona: ChatPersona) -> ChatPromptTemplate:
-        system_prompt = get_system_prompt(course, persona)
+    def build_prompt(
+        self, user_id: str, course: Course, persona: ChatPersona
+    ) -> ChatPromptTemplate:
+        system_prompt = get_system_prompt(user_id, course, persona)
 
         prompt = ChatPromptTemplate(
             [
@@ -224,4 +230,6 @@ class ChatService(TokenUsageTrackerMixin):
         )
 
         study_notes_query_tool = create_study_notes_inventory_tool(self.document_repo)
-        return [retriever_tool, study_notes_query_tool]
+        flashcard_tool = create_flashcard_tool(self.learning_activity_repo)
+
+        return [retriever_tool, study_notes_query_tool, flashcard_tool]

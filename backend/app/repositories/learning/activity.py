@@ -1,3 +1,4 @@
+from typing import Sequence
 from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,7 +11,7 @@ class ActivityRepository(GenericRepository[LearningActivity]):
     def __init__(self, session: AsyncSession):
         super().__init__(LearningActivity, session)
 
-    async def get_by_course(self, course_id: str, user_id: str) -> list[LearningActivity]:
+    async def get_by_course(self, course_id: str, user_id: str) -> Sequence[LearningActivity]:
         statement = select(LearningActivity).where(
             LearningActivity.course_id == course_id,
             LearningActivity.user_id == user_id,
@@ -19,12 +20,22 @@ class ActivityRepository(GenericRepository[LearningActivity]):
         return result.scalars().all()
 
     async def get_by_course_and_type(
-        self, course_id: str, user_id: str, type: LearningActivityType
-    ) -> list[LearningActivity]:
-        statement = select(LearningActivity).where(
-            LearningActivity.course_id == course_id,
-            LearningActivity.user_id == user_id,
-            LearningActivity.type == type,
+        self,
+        course_id: str,
+        user_id: str,
+        type: LearningActivityType,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> Sequence[LearningActivity]:
+        statement = (
+            select(LearningActivity)
+            .where(
+                LearningActivity.course_id == course_id,
+                LearningActivity.user_id == user_id,
+                LearningActivity.type == type,
+            )
+            .offset(skip)
+            .limit(limit)
         )
         result = await self.session.execute(statement)
         return result.scalars().all()

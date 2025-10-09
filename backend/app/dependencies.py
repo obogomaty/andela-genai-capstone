@@ -171,6 +171,11 @@ def get_learning_activity_service(
     )
 
 
+LearningActivityRepoDep: TypeAlias = Annotated[
+    LearningActivityRepository, Depends(get_learning_activity_repository)
+]
+
+
 def get_health_service(
     settings: Annotated[AppSettings, Depends(get_settings)],
     db: Annotated[AsyncSession, Depends(get_session)],
@@ -195,6 +200,7 @@ def get_chat_service(
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
     document_repo: Annotated[DocumentRepository, Depends(get_document_repository)],
     chat_thread_repo: Annotated[ChatThreadRepository, Depends(get_chat_thread_repository)],
+    learning_activity_repo: LearningActivityRepoDep,
     document_service: Annotated[DocumentService, Depends(get_document_service)],
     chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
     token_tracker_repo: Annotated[
@@ -211,6 +217,7 @@ def get_chat_service(
         course_repo=course_repo,
         document_repo=document_repo,
         chat_thread_repo=chat_thread_repo,
+        learning_activity_repo=learning_activity_repo,
         document_service=document_service,
         token_tracker_repo=token_tracker_repo,
         prompt_injection_firewall=prompt_injection_firewall,

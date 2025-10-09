@@ -1,19 +1,28 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Request, status
+from pydantic import BaseModel
 
-from app.models import User
+from app.models import User, LearningActivity
 from app.dependencies import get_current_user, get_chat_service
 from app.services.ai.chat.service import ChatService
 from app.services.ai.exceptions import PromptInjectionException
-from app.schemas import ChatRequest, ChatResponse
+from app.schemas import ChatRequest
 from app.schemas.types import UUID_Query_Param
 from app.utils.rate_limiting import conditional_limiter
+from app.enums import LearningActivityType
+from app.schemas.learning import Flashcard
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 
-@router.post("", response_model=ChatResponse)
+class ChatResponse2(BaseModel):
+    thread_id: str
+    type: Literal["llm", "flashcards"]
+    response: str | list[LearningActivity] | list[Flashcard]
+
+
+@router.post("", response_model=ChatResponse2)
 @conditional_limiter("60/minute")
 async def chat(
     request: Request,
@@ -30,7 +39,18 @@ async def chat(
             request=data,
             background_tasks=background_tasks,
         )
-        return ChatResponse(thread_id=thread_id, response=response)
+
+        type = "llm"
+        if isinstance(response, list):
+            type = "flashcards"
+            first_item = response[0] if response else None
+            if (
+                isinstance(first_item, LearningActivity)
+                and first_item.type == LearningActivityType.FLASHCARD
+            ):
+                type = "flashcards"
+                response = [activity.to_flashcard() for activity in response]
+        return ChatResponse2(thread_id=thread_id, type=type, response=response)
     except PromptInjectionException as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except ValueError as e:

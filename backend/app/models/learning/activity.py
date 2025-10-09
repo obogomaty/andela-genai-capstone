@@ -31,14 +31,12 @@ class Activity(BaseModel, table=True):
         if self.type != LearningActivityType.FLASHCARD:
             return None
 
-        card = Flashcard(**self.content)
-        card.id = self.id
+        card = Flashcard(id=self.id, **self.content)
         return card
 
     def to_mcq(self) -> MCQ | None:
         if self.type != LearningActivityType.MCQ:
             return None
 
-        mcq = MCQ(**self.content)
-        mcq.id = self.id
+        mcq = MCQ(id=self.id, **self.content)
         return mcq

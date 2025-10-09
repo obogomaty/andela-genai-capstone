@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, Generic, TypeVar, Type, Sequence, override, List
+from typing import Any, Generic, TypeVar, Sequence, override, List
 
 from sqlmodel import SQLModel, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -34,7 +34,7 @@ class Repository(ABC, Generic[T]):
 
 
 class GenericRepository(Repository[T]):
-    def __init__(self, model: Type[T], session: AsyncSession):
+    def __init__(self, model: type[T], session: AsyncSession):
         self.model = model
         self.session = session
 
