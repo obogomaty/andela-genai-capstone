@@ -5,7 +5,7 @@ declare global {
         educational_level: string;
         description?: string;
         user_id: string;
-        onSuccess?: ()=>void
+        onSuccess?: () => void;
     };
 
     type Course = {
@@ -62,6 +62,15 @@ declare global {
         validation?: RegisterOptions;
         disabled?: boolean;
         value?: string;
+    };
+
+    type TextareaFieldProps = {
+        name: string;
+        label?: string;
+        placeholder?: string;
+        register: UseFormRegister;
+        validation?: object;
+        error?: FieldError;
     };
 
     type ChatFormData = {

@@ -23,4 +23,4 @@ export const LOCAL_STORAGE_TOKEN = `${SNAI}accessToken`
 
 export const LOCAL_STORAGE_THEME = `${SNAI}Theme`;
 
-export const appName = "Study Notes AI";
+export const appName = "StudyNotes AI";

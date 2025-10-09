@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import InputField from "@/components/forms/InputField";
 import SelectField from "@/components/forms/SelectField";
+import TextareaField from "@/components/forms/TextareaField";
 import { EDUCATIONAL_LEVELS } from "@/lib/constants";
 
 const CreateCourseForm = ({ onSuccess }: { onSuccess?: () => void }) => {
@@ -69,9 +70,8 @@ const CreateCourseForm = ({ onSuccess }: { onSuccess?: () => void }) => {
                     error={errors.educational_level}
                 />
 
-                <InputField
+                <TextareaField
                     name="description"
-                    type="textarea"
                     label="Course Description"
                     register={register}
                     placeholder="Enter course description"
