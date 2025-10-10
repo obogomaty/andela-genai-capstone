@@ -38,7 +38,7 @@ def create_user_info(user: User) -> UserInfo:
 
 
 @router.get("/me", summary="Get current user", response_model=UserInfo)
-@conditional_limiter("5/minute")
+@conditional_limiter("20/minute")
 async def get_current_user_info(
     request: Request, current_user: Annotated[User, Depends(get_current_user)]
 ):
