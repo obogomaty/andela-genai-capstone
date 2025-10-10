@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { IconType } from "react-icons";
 import { FaBookOpen, FaPencilAlt, FaComments, FaUserCircle } from "react-icons/fa";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { Button } from "@/components/ui/button";
 type NavItem = {
   href: string;
   label: string;
-  Icon?: React.ComponentType<any>;
+  Icon?: IconType;
 };
 
 const nav: NavItem[] = [

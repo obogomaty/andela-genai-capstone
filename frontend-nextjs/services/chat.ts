@@ -8,7 +8,7 @@ import {
 
 const BASE_URL = getAPIURL();
 
-export async function chatService(prompt: ChatFormData) {
+export async function chatService(prompt: ChatFormData): Promise<ChatResponse|undefined> {
     const url = new URL(`/v1/chat?course_id=${prompt.course_id}`, BASE_URL);
 
     const token = getTokenFromLocalStorage();
