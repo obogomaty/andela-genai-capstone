@@ -1,4 +1,5 @@
-from typing import Optional, List
+from collections.abc import Sequence
+from typing import Optional
 
 from app.config import AppSettings
 from app.models.course import Course
@@ -10,7 +11,7 @@ class CourseService:
         self.settings = settings
         self.repo = course_repo
 
-    async def get_courses(self, user_id: str, skip: int = 0, limit: int = 10) -> List[Course]:
+    async def get_courses(self, user_id: str, skip: int = 0, limit: int = 10) -> Sequence[Course]:
         """Retrieve paginated courses for a user."""
         return await self.repo.get_by_user(user_id, skip=skip, limit=limit)
 
@@ -32,6 +33,13 @@ class CourseService:
         if not course:
             return None
         return await self.repo.update(course_id, updates)
+
+    async def get_course(self, course_id: str, user_id: str) -> Course | None:
+        """Retrieve a course if the user owns it."""
+        course = await self.repo.get_by_id_and_user(course_id, user_id)
+        if not course:
+            return None
+        return course
 
     async def delete_course(self, course_id: str, user_id: str) -> bool:
         """Delete a course if the user owns it."""

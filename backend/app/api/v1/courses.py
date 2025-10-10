@@ -110,6 +110,18 @@ async def update_course(
         )
 
 
+@router.get("/{id}", response_model=CourseResponse, summary="Get a course")
+async def get_course(
+    id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+    course_service: Annotated[CourseService, Depends(get_course_service)],
+):
+    course = await course_service.get_course(user_id=current_user.id, course_id=id)
+    if not course:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+    return CourseResponse.model_validate(course.model_dump())
+
+
 @router.delete("/{id}", summary="Delete a course")
 async def delete_course(
     id: str,
