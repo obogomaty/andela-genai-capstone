@@ -17,6 +17,7 @@ echo "======================================"
 # Check that uv is installed
 if ! uv --version  > /dev/null 2>&1; then
     echo -e "${RED}❌ uv is not installed. Follow the instructions at https://docs.astral.sh/uv/getting-started/installation/.${NC}"
+    echo -e "${BLUE} If on Mac/Linux run: curl -LsSf https://astral.sh/uv/install.sh | sh ${NC}"
     exit 1
 fi
 
