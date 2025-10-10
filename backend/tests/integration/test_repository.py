@@ -83,5 +83,5 @@ async def test_list_users(db_session):
     for user in users:
         await repo.create(user)
 
-    list = await repo.list()
+    list = await repo.get_list()
     assert len(list) >= len(users)

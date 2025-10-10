@@ -32,7 +32,12 @@ from app.services import (
 from app.services.adaptive_schedulers import create_scheduler
 from app.services.ai.chat.service import ChatService
 
-from app.services.ai.generators import FlashcardGenerator, MCQGenerator
+from app.services.ai.generators import (
+    FlashcardGenerator,
+    MCQGenerator,
+    FillInTheBlankQuestionGenerator,
+    TrueFalseQuestionGenerator,
+)
 from app.services.ai.common import (
     get_llm as create_chat_model,
     get_vector_store as create_vector_store,
@@ -271,6 +276,42 @@ def get_mcq_generator(
     )
 
 
+def get_fill_in_the_blank_generator(
+    settings: Annotated[AppSettings, Depends(get_settings)],
+    course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
+    chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
+    document_service: Annotated[DocumentService, Depends(get_document_service)],
+    token_tracker_repo: Annotated[
+        AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
+    ],
+) -> FillInTheBlankQuestionGenerator:
+    return FillInTheBlankQuestionGenerator(
+        settings=settings,
+        chat_model=chat_model,
+        course_repo=course_repo,
+        document_service=document_service,
+        token_tracker_repo=token_tracker_repo,
+    )
+
+
+def get_true_false_generator(
+    settings: Annotated[AppSettings, Depends(get_settings)],
+    course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
+    chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
+    document_service: Annotated[DocumentService, Depends(get_document_service)],
+    token_tracker_repo: Annotated[
+        AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
+    ],
+) -> TrueFalseQuestionGenerator:
+    return TrueFalseQuestionGenerator(
+        settings=settings,
+        chat_model=chat_model,
+        course_repo=course_repo,
+        document_service=document_service,
+        token_tracker_repo=token_tracker_repo,
+    )
+
+
 security = HTTPBearer()
 
 
@@ -297,4 +338,11 @@ async def get_current_user(
 
 FlashcardGeneratorDep: TypeAlias = Annotated[FlashcardGenerator, Depends(get_flashcard_generator)]
 MCQGeneratorDep: TypeAlias = Annotated[MCQGenerator, Depends(get_mcq_generator)]
+FillInTheBlankQuestionGeneratorDep: TypeAlias = Annotated[
+    FillInTheBlankQuestionGenerator, Depends(get_fill_in_the_blank_generator)
+]
+TrueFalseQuestionGeneratorDep: TypeAlias = Annotated[
+    TrueFalseQuestionGenerator, Depends(get_true_false_generator)
+]
+
 CurrentUserDep: TypeAlias = Annotated[User, Depends(get_current_user)]

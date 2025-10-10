@@ -59,8 +59,19 @@ async def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded):
     )
 
 
+async def general_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Handler for FastAPI HTTP exceptions"""
+
+    return JSONResponse(
+        status_code=500,
+        content=ErrorResponse(message=str(exc)).model_dump(exclude_none=True),
+    )
+
+
 def register_exception_handlers(app: FastAPI):
     logger.debug("Registering exception handlers")
+    app.add_exception_handler(Exception, general_exception_handler)
+
     app.add_exception_handler(HTTPException, http_exception_handler)
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
     app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)

@@ -85,6 +85,65 @@ class MCQList(BaseModel):
     items: list[MCQ]
 
 
+class FillInTheBlankQuestion(LearningActivity):
+    id: SkipJsonSchema[str | None] = Field(
+        None, description="ID passed on to the persistence layer"
+    )
+    difficulty: Difficulty | None = Field(None, description="The difficulty level of the flashcard")
+    question: str | None = Field(None, description="Clear, concise question stem")
+    answer: str | None = Field(None, description="The answer for the fill-in-the-blank question")
+
+    @override
+    def model_post_init(
+        self,
+        context: Any,
+    ) -> None:
+        if self.id is None:
+            logger.debug("Create id for fill-in-the-blank question", item=self.question)
+            self.id = generate_uuid()
+
+    def is_valid(self) -> bool:
+        if self.question is None or self.answer is None:
+            logger.info("Fill-in-the-blank question is missing question or answer", item=self)
+            return False
+
+        return True
+
+
+class FillInTheBlankQuestionList(BaseModel):
+    items: list[FillInTheBlankQuestion]
+
+
+class TrueFalseQuestion(LearningActivity):
+    id: SkipJsonSchema[str | None] = Field(
+        None, description="ID passed on to the persistence layer"
+    )
+    difficulty: Difficulty | None = Field(None, description="The difficulty level")
+    statement: str | None = Field(None, description="Clear, complete statement to evaluate")
+    is_true: bool | None = Field(None, description="The answer for the true/false question")
+    correction: str | None = Field(None, description="Explanation for why false (null if true")
+
+    @override
+    def model_post_init(
+        self,
+        context: Any,
+    ) -> None:
+        if self.id is None:
+            logger.debug("Create id for fill-in-the-blank question", item=self)
+            self.id = generate_uuid()
+
+    def is_valid(self) -> bool:
+        if self.statement is None or self.is_true is None:
+            logger.info("True/False question is missing statement or answer", item=self)
+            return False
+
+        return True
+
+
+class TrueFalseQuestionList(BaseModel):
+    items: list[TrueFalseQuestion]
+
+
 class GenerationInput(BaseModel):
     user_id: str = Field(..., description="The ID of the user")
     course_id: str = Field(..., description="The ID of the course")

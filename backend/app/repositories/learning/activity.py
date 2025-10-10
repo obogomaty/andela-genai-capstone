@@ -1,4 +1,5 @@
-from typing import Sequence
+from collections.abc import Sequence
+
 from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
 

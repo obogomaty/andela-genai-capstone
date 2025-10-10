@@ -19,7 +19,7 @@ class MCQGenerator(BaseGenerator[MCQList]):
 
     @override
     def get_activity_type(self) -> LearningActivityType:
-        return LearningActivityType.MCQ
+        return LearningActivityType.MULTIPLE_CHOICE_QUESTION
 
     @override
     def get_session_name(self) -> str:

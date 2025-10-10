@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, BackgroundTasks
 from pydantic import BaseModel, Field
@@ -13,6 +13,8 @@ from app.dependencies import (
     CurrentUserDep,
     FlashcardGeneratorDep,
     MCQGeneratorDep,
+    FillInTheBlankQuestionGeneratorDep,
+    TrueFalseQuestionGeneratorDep,
 )
 from app.services import CourseService, DocumentService
 from app.enums import DocumentStatus, LearningActivityType
@@ -55,7 +57,7 @@ class DocumentUploadResponse(BaseModel):
     created_at: datetime
 
 
-@router.get("", response_model=list[CourseResponse], summary="Get paginated courses")
+@router.get("", response_model=list[CourseResponse], summary="Get courses")
 async def get_courses(
     current_user: Annotated[User, Depends(get_current_user)],
     course_service: Annotated[CourseService, Depends(get_course_service)],
@@ -169,7 +171,7 @@ async def upload_study_note(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/{id}/documents", tags=["documents"])
+@router.get("/{id}/documents", tags=["documents"], summary="Get documents for a course")
 async def get_course_documents(
     id: str,
     current_user: Annotated[User, Depends(get_current_user)],
@@ -198,17 +200,27 @@ async def generate(
     current_user: CurrentUserDep,
     flashcard_generator: FlashcardGeneratorDep,
     mcq_generator: MCQGeneratorDep,
+    fitb_generator: FillInTheBlankQuestionGeneratorDep,
+    true_false_generator: TrueFalseQuestionGeneratorDep,
     background_tasks: BackgroundTasks,
 ):
+    generators: dict[LearningActivityType, Any] = {
+        LearningActivityType.FLASHCARD: flashcard_generator,
+        LearningActivityType.MULTIPLE_CHOICE_QUESTION: mcq_generator,
+        LearningActivityType.FILL_IN_THE_BLANK: fitb_generator,
+        LearningActivityType.TRUE_FALSE: true_false_generator,
+    }
+
     input = GenerationInput(
         user_id=current_user.id,
         course_id=id,
         document_ids=data.document_ids,
         num_items=data.num_items,
     )
-    generator = (
-        flashcard_generator if data.type == LearningActivityType.FLASHCARD else mcq_generator
-    )
+    generator = generators.get(data.type, None)
+    if generator is None:
+        raise HTTPException(status_code=400, detail="Invalid learning activity type")
+
     items = await generator.generate(
         input=input,
         background_tasks=background_tasks,

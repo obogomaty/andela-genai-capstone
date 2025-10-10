@@ -35,7 +35,7 @@ class Activity(BaseModel, table=True):
         return card
 
     def to_mcq(self) -> MCQ | None:
-        if self.type != LearningActivityType.MCQ:
+        if self.type != LearningActivityType.MULTIPLE_CHOICE_QUESTION:
             return None
 
         mcq = MCQ(id=self.id, **self.content)

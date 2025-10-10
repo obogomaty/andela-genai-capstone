@@ -44,7 +44,9 @@ class DocumentStatus(StrEnum):
 
 class LearningActivityType(StrEnum):
     FLASHCARD = "flashcard"
-    MCQ = "mcq"
+    MULTIPLE_CHOICE_QUESTION = "mcq"
+    FILL_IN_THE_BLANK = "fitb"
+    TRUE_FALSE = "tf"
 
 
 class ActivityCreator(StrEnum):
