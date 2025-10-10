@@ -17,7 +17,7 @@ class Course(BaseModel, table=True):
     educational_level: str = Field(max_length=100, nullable=False)
     description: str | None = Field(default=None, max_length=500)
     last_accessed: datetime = Field(
-        default=datetime.now(timezone.utc),
+        default_factory=lambda: datetime.now(timezone.utc),
         sa_column_kwargs={"onupdate": lambda: datetime.now(timezone.utc)},
     )
 
