@@ -40,7 +40,6 @@ def setup(settings: AppSettings, app: FastAPI, engine: AsyncEngine):
     enabled_traces_exporters = os.getenv("OTEL_TRACES_EXPORTER", "").split(",")
     enabled_metrics_exporters = os.getenv("OTEL_METRICS_EXPORTER", "").split(",")
 
-    logger.debug("OTEL_TRACES_EXPORTER=" + os.getenv("OTEL_TRACES_EXPORTER", ""))
     metric_readers: list[MetricReader] = []
 
     no_explicit_metrics_exporters = len(enabled_metrics_exporters) == 0

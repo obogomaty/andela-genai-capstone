@@ -179,6 +179,9 @@ def get_learning_activity_service(
 LearningActivityRepoDep: TypeAlias = Annotated[
     LearningActivityRepository, Depends(get_learning_activity_repository)
 ]
+LearningActivityServiceDep: TypeAlias = Annotated[
+    LearningActivityService, Depends(get_learning_activity_service)
+]
 
 
 def get_health_service(

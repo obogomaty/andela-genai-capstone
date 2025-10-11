@@ -1,7 +1,7 @@
 from typing import Annotated, TypeAlias
 from datetime import datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel, Field
 
 
@@ -13,7 +13,7 @@ from app.dependencies import (
 )
 from app.services import LearningActivityService
 from app.services.ai.generators import FlashcardGenerator
-
+from app.schemas import ErrorResponse
 
 router = APIRouter(tags=["learning activities"])
 
@@ -46,3 +46,15 @@ async def submit_review(
     )
 
     return ReviewOutput(next_review=review.next_review)
+
+
+@router.post(
+    "/activities/schedules",
+    status_code=status.HTTP_501_NOT_IMPLEMENTED,
+    summary="Get activities scheduled for spaced repetitive learning",
+)
+async def get_schedules(
+    current_user: Annotated[User, Depends(get_current_user)],
+    service: LearningActivityServiceDep,
+):
+    return ErrorResponse(message="Not implemented")

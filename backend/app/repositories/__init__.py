@@ -8,7 +8,7 @@ from .chat_threads import ChatThreadRepository
 from .learning.activity import ActivityRepository as LearningActivityRepository
 from .learning.reviews import ReviewRepository as LearningReviewRepository
 from .learning.states import StateRepository as LearningStateRepository
-
+from .base import FilterCondition, FilterOperator
 
 __all__ = [
     "UserRepository",
@@ -20,4 +20,7 @@ __all__ = [
     "LearningReviewRepository",
     "LearningStateRepository",
     "ChatThreadRepository",
+    # Not repositories
+    "FilterCondition",
+    "FilterOperator",
 ]

@@ -1,15 +1,24 @@
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, BackgroundTasks
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    status,
+    UploadFile,
+    File,
+    BackgroundTasks,
+)
 from pydantic import BaseModel, Field
 
 from app.logger import logger
 from app.dependencies import get_current_user
-from app.models import User
+from app.models import User, LearningActivity
 from app.dependencies import (
     get_course_service,
     get_document_service,
+    LearningActivityServiceDep,
     CurrentUserDep,
     FlashcardGeneratorDep,
     MCQGeneratorDep,
@@ -20,6 +29,8 @@ from app.services import CourseService, DocumentService
 from app.enums import DocumentStatus, LearningActivityType
 from app.exceptions import FileValidationException
 from app.schemas.learning import GenerationInput
+from app.schemas.types import UUID_Path_Param
+from app.schemas.pagination import PaginatedResponse, PaginationParamsDep, CursorPaginatedResponse
 
 router = APIRouter(prefix="/courses", tags=["courses"])
 
@@ -227,3 +238,59 @@ async def generate(
     )
 
     return items
+
+
+@router.get(
+    "/{id}/learning-activities",
+    summary="Get learning activities such as flashcards or multiple choice questions, etc.",
+    response_model=PaginatedResponse[LearningActivity],
+)
+async def get_learning_activities(
+    id: UUID_Path_Param,
+    type: LearningActivityType,
+    pagination: PaginationParamsDep,
+    current_user: CurrentUserDep,
+    learning_activity_service: LearningActivityServiceDep,
+):
+    items, total = await learning_activity_service.get_course_activities_with_count(
+        user_id=current_user.id,
+        course_id=id,
+        type=type,
+        pagination=pagination,
+    )
+
+    return PaginatedResponse[LearningActivity](
+        items=items,
+        total=total,
+        page=pagination.page,
+        size=pagination.size,
+        pages=pagination.compute_pages(total),
+    )
+
+
+@router.get(
+    "/{id}/learning-activities-v2",
+    summary="Get learning activities such as flashcards or multiple choice questions, etc. (cursor-based)",
+    response_model=CursorPaginatedResponse[LearningActivity],
+)
+async def get_learning_activities_v2(
+    id: UUID_Path_Param,
+    type: LearningActivityType,
+    pagination: PaginationParamsDep,
+    current_user: CurrentUserDep,
+    learning_activity_service: LearningActivityServiceDep,
+):
+    print(pagination)
+    items, next_cursor, total = await learning_activity_service.get_course_activities_with_cursor(
+        user_id=current_user.id,
+        course_id=id,
+        type=type,
+        pagination=pagination,
+    )
+
+    return CursorPaginatedResponse[LearningActivity](
+        items=items,
+        next_cursor=next_cursor,
+        total=total,
+        has_more=next_cursor is not None,
+    )

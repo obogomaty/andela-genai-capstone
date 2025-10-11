@@ -7,8 +7,11 @@ from app.repositories import (
     LearningActivityRepository,
     LearningStateRepository,
     LearningReviewRepository,
+    FilterCondition,
+    FilterOperator,
 )
 from app.schemas import Flashcard
+from app.schemas.pagination import PaginationParams
 from app.models import LearningActivity, LearningActivityState, LearningActivityReview
 from app.enums import LearningActivityType, ActivityCreator
 from app.services.adaptive_schedulers import Scheduler
@@ -61,7 +64,43 @@ class LearningActivityService:
         flashcard.id = activity.id
         return flashcard
 
-    async def _get_course_activities(
+    async def get_course_activities_with_count(
+        self,
+        user_id: str,
+        course_id: str,
+        type: LearningActivityType,
+        pagination: PaginationParams,
+    ) -> tuple[Sequence[LearningActivity], int]:
+        return await self.activity_repo.get_list_with_count(
+            filters=[
+                FilterCondition(field="course_id", operator=FilterOperator.EQ, value=course_id),
+                FilterCondition(field="user_id", value=user_id),
+                FilterCondition(field="type", value=type),
+            ],
+            offset=pagination.offset,
+            limit=pagination.size,
+            order_by=pagination.order_by,
+        )
+
+    async def get_course_activities_with_cursor(
+        self,
+        user_id: str,
+        course_id: str,
+        type: LearningActivityType,
+        pagination: PaginationParams,
+    ) -> tuple[Sequence[LearningActivity], str | None, int]:
+        order_direction = pagination.cursor_direction or "asc"
+        return await self.activity_repo.get_list_cursor(
+            filters=[
+                FilterCondition(field="course_id", operator=FilterOperator.EQ, value=course_id),
+                FilterCondition(field="user_id", value=user_id),
+                FilterCondition(field="type", value=type),
+            ],
+            limit=pagination.size,
+            order_direction=order_direction,
+        )
+
+    async def get_course_activities(
         self, user_id: str, course_id: str, type: LearningActivityType
     ) -> Sequence[LearningActivity]:
         return await self.activity_repo.get_by_course_and_type(course_id, user_id, type)
@@ -69,10 +108,10 @@ class LearningActivityService:
     async def get_course_flashcards(
         self, user_id: str, course_id: str
     ) -> Sequence[LearningActivity]:
-        return await self._get_course_activities(user_id, course_id, LearningActivityType.FLASHCARD)
+        return await self.get_course_activities(user_id, course_id, LearningActivityType.FLASHCARD)
 
     async def get_course_mcqs(self, user_id: str, course_id: str) -> Sequence[LearningActivity]:
-        return await self._get_course_activities(
+        return await self.get_course_activities(
             user_id, course_id, LearningActivityType.MULTIPLE_CHOICE_QUESTION
         )
 
