@@ -1,5 +1,6 @@
 import { redirectToLogin } from "@/utils/auth";
 import { safeFetch } from "./safeFetch";
+import { toast } from "sonner";
 
 type NextFetchRequestConfig = {
     revalidate?: number | false;
@@ -55,6 +56,7 @@ export async function fetchAPI<T>(
             if (response.status === 401 || response.status === 403) {
                 redirectToLogin();
             }
+            toast.error(message);
             throw new Error(message);
         }
 

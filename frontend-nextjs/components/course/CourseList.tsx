@@ -1,39 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { courseService } from "@/services/course";
-import CourseCard from "@/components/course/CourseCard";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-// TODO: Global state management for courses (e.g., React Context or Zustand)
+import CourseCard from "@/components/course/CourseCard";
+import { useCourseStore } from "@/store/courseStore";
+import CourseListSkeleton from "@/components/course/CourseListSkeleton";
+
 const CourseList = () => {
-    const [courses, setCourses] = useState<Course[]>([]);
-    const [loading, setLoading] = useState(true);
+    const router = useRouter();
+    const {
+        courses,
+        fetchCourses,
+        loading,
+        setSelectedCourse,
+        deleteCourse,
+        updateCourse,
+    } = useCourseStore();
 
     useEffect(() => {
-        const fetchCourses = async () => {
-            try {
-                const response = await courseService.getCourses({
-                    skip: 0,
-                    limit: 10,
-                });
-                setCourses(response);
-            } catch (error) {
-                console.error("Failed to fetch courses:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         fetchCourses();
-    }, []);
+    }, [fetchCourses]);
 
     if (loading) {
-        return <p className="text-gray-500">Loading courses...</p>;
+        return <CourseListSkeleton />;
     }
 
-    if (courses.length === 0) {
-        return <p className="text-gray-500">No courses available.</p>;
-    }
+    const handleEditCourse = (id: string, course: Course) => {
+        /* TODO: use dialog load the corresponding course and then handle the update from there */
+        updateCourse(id, course);
+    };
+    const handleDeleteCourse = (id: string) => {
+        /* TODO: Alert the user before deleting course. Show an alert */
+        deleteCourse(id);
+    };
+
+    const handleSelectedCourse = (id: string) => {
+        setSelectedCourse(id);
+        router.push(`/courses/${id}`);
+    };
 
     return (
         <div className="flex gap-4 flex-wrap">
@@ -44,7 +49,9 @@ const CourseList = () => {
                     name={course.name}
                     educational_level={course.educational_level}
                     description={course.description}
-                    user_id={course.user_id}
+                    onClick={() => handleSelectedCourse(course.id)}
+                    onEdit={() => handleEditCourse(course.id, course)}
+                    onDelete={() => handleDeleteCourse(course.id)}
                 />
             ))}
         </div>

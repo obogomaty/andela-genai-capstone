@@ -7,6 +7,7 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { appName } from "@/lib/constants";
+import Link from "next/link";
 
 const AppName = () => {
     return (
@@ -18,7 +19,11 @@ const AppName = () => {
                 >
                     <NotebookPen />
                     <div className="grid flex-1 text-left text-sm leading-tight">
-                        <span className="truncate font-medium">{appName}</span>
+                        <Link href={"/dashboard"}>
+                            <span className="truncate font-medium">
+                                {appName}
+                            </span>
+                        </Link>
                     </div>
                 </SidebarMenuButton>
             </SidebarMenuItem>

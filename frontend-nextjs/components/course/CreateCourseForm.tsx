@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
 
 import { courseService } from "@/services/course";
 import { useAuth } from "@/context/AuthContext";
@@ -10,6 +11,7 @@ import TextareaField from "@/components/forms/TextareaField";
 import { EDUCATIONAL_LEVELS } from "@/lib/constants";
 
 const CreateCourseForm = ({ onSuccess }: { onSuccess?: () => void }) => {
+    const router = useRouter();
     const { user } = useAuth();
 
     const {
@@ -31,11 +33,12 @@ const CreateCourseForm = ({ onSuccess }: { onSuccess?: () => void }) => {
     const onSubmit = async (data: CourseFormData) => {
         try {
             const payload = { ...data, user_id: user?.id || "1" };
-            await courseService.createCourse(payload);
+            const res = await courseService.createCourse(payload);
 
             toast.success("Course created successfully!");
             reset();
             onSuccess?.();
+            router.push(`/courses/${res.id}`);
         } catch (error) {
             console.log(error);
             // handleAPIError(error);

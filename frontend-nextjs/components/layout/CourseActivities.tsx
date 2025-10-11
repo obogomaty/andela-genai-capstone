@@ -7,7 +7,7 @@ import {
     ShieldQuestionMark,
     WalletCards,
 } from "lucide-react";
-
+import { Separator } from "@/components/ui/separator";
 import {
     SidebarGroup,
     SidebarMenu,
@@ -15,10 +15,14 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import Link from "next/link";
-import { Separator } from "@radix-ui/react-separator";
+import { useCourseStore } from "@/store/courseStore";
 
 const CourseActivities = () => {
-    const courseId = "123"; //TODO: Replace with actual course ID from props or context
+    const { selectedCourse } = useCourseStore();
+
+    const courseId = selectedCourse?.id;
+    const courseName = selectedCourse?.name;
+
     return (
         <SidebarGroup className="group-data-[collapsible=icon]:hidden">
             <SidebarMenu>
@@ -36,7 +40,9 @@ const CourseActivities = () => {
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
-                <Separator className="my-2 h-px bg-muted" />
+                <Separator className="my-2 h-px" />
+                {/* TODO: Use a pure component here to hold the selected course */}
+                <p>{courseName}</p>
                 <SidebarMenuItem>
                     <SidebarMenuButton asChild>
                         <Link href={`/courses/${courseId}/chat`}>

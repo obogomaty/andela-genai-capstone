@@ -15,26 +15,24 @@ import {
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import CreateCourseForm from "@/components/course/CreateCourseForm";
-
-const courses: Array<{ label: string; colorClass: string }> = [
-    { label: "Biology", colorClass: "bg-blue-500" },
-    { label: "Physics", colorClass: "bg-green-500" },
-    { label: "Chemistry", colorClass: "bg-yellow-500" },
-    { label: "Oncology", colorClass: "bg-pink-500" },
-];
+import { useCourseStore } from "@/store/courseStore";
+import { getRandomTailwindClass } from "@/utils/randomColorSelector";
+import { COURSE_COLORS } from "@/lib/constants";
 
 export default function Page() {
-    const [loading, setLoading] = useState(true);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
     const [open, setOpen] = useState(false);
+    const { courses, fetchCourses, loading, setSelectedCourse } =
+        useCourseStore();
 
+    const skeletonCount = 4;
     useEffect(() => {
-        const timer = setTimeout(() => setLoading(false), 8000);
-        return () => clearTimeout(timer);
-    }, []);
+        fetchCourses();
+    }, [fetchCourses]);
 
-    const handleClick = (category: string) => {
-        setActiveCategory(category);
+    const handleClick = (course_id: string) => {
+        setActiveCategory(course_id);
+        setSelectedCourse(course_id);
     };
 
     return (
@@ -68,24 +66,27 @@ export default function Page() {
                         </Dialog>
                     </div>
 
-                    {/* Recent Course  */}
-                    {/* TODO: Get data from the BE. it is static at the moment */}
+                    {/* Recent Courses Interacted with  */}
                     <div className="grid auto-rows-min gap-4 md:grid-cols-4">
                         {loading
-                            ? Array.from({ length: courses.length }).map(
+                            ? Array.from({ length: skeletonCount }).map(
                                   (_, i) => <CourseTitleSkeleton key={i} />
                               )
-                            : courses.map((course) => (
-                                  <CourseTitleBadge
-                                      key={course.label}
-                                      label={course.label}
-                                      colorClass={course.colorClass}
-                                      active={activeCategory === course.label}
-                                      onClick={() => handleClick(course.label)}
-                                  />
-                              ))}
+                            : courses
+                                  .slice(0, 4)
+                                  .map((course) => (
+                                      <CourseTitleBadge
+                                          key={course.id}
+                                          label={course.name}
+                                          colorClass={getRandomTailwindClass(
+                                              COURSE_COLORS
+                                          )}
+                                          active={activeCategory === course.id}
+                                          onClick={() => handleClick(course.id)}
+                                      />
+                                  ))}
 
-                        {courses.length <= 0 && <>No Course</>}
+                        {!courses && <>No Course</>}
                     </div>
 
                     <div className="bg-muted/50 min-h-[100vh] flex-1 rounded-xl md:min-h-min" />

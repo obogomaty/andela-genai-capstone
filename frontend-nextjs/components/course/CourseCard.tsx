@@ -21,7 +21,7 @@ export interface CourseCardProps {
     name: string;
     description?: string;
     educational_level: string;
-    user_id: string;
+    user_id?: string;
     onEdit?: () => void;
     onDelete?: () => void;
     onClick?: () => void;
@@ -31,7 +31,6 @@ const CourseCard = ({
     name,
     description = "No description available",
     educational_level,
-    user_id,
     onEdit,
     onDelete,
     onClick,
@@ -42,8 +41,8 @@ const CourseCard = ({
             className="p-4 rounded-2xl cursor-pointer shadow-sm border hover:border-sky-600 hover:shadow-md transition w-full max-w-sm"
         >
             <div className="flex items-start justify-between">
-                <div className="flex items-center justify-center w-12 h-12 rounded-full bg-green-100">
-                    <FileText className="text-green-700 w-6 h-6" />
+                <div className="flex items-center justify-center w-8 h-8 rounded-full bg-green-100">
+                    <FileText className="text-green-700 w-4 h-4" />
                 </div>
 
                 <DropdownMenu>
@@ -74,16 +73,20 @@ const CourseCard = ({
                 </DropdownMenu>
             </div>
 
-            <CardContent className="p-0 mt-3">
-                <h3 className="font-semibold text-gray-900">{name}</h3>
-                <p className="text-sm text-gray-500">{description}</p>
+            <CardContent className="p-0 mt-1">
+                <h3 className="font-semibold text-gray-900 dark:text-gray-100">
+                    {name}
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                    {description}
+                </p>
 
-                <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                <div className="flex items-center gap-4 mt-2 text-sm text-gray-500 dark:text-gray-400">
                     <span className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" /> {educational_level}
                     </span>
                     <span className="flex items-center gap-1">
-                        <Lock className="w-4 h-4" /> Owner: {user_id}...
+                        <Lock className="w-4 h-4" />
                     </span>
                 </div>
             </CardContent>

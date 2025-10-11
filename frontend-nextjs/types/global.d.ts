@@ -34,12 +34,28 @@ declare global {
     };
 
     type UserProfile = {
-        id: string;
-        email: string;
-        name: string;
-        educational_level: string;
+        id?: string;
+        email?: string;
+        name?: string;
+        educational_level?: string;
         last_login?: string;
         needs_onboarding?: boolean;
+    };
+
+    type User = {
+        id?: string;
+        name?: string;
+        email?: string;
+    };
+
+    type AuthState = {
+        user: User | null;
+        accessToken: string | null;
+        loading: boolean;
+
+        // Actions
+        loginWithToken: (loginToken: string) => Promise<void>;
+        logout: () => void;
     };
 
     type SelectFieldProps = {
@@ -74,7 +90,7 @@ declare global {
     };
 
     type ChatFormData = {
-        course_id: string;
+        course_id?: string;
         message: string;
     };
 
@@ -105,6 +121,11 @@ declare global {
         colorClass: string;
         active?: boolean;
         onClick: () => void;
+    };
+
+    type ErrorMessage = {
+        message?: string;
+        status?: number;
     };
 }
 

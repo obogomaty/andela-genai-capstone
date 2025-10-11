@@ -5,11 +5,15 @@ import { chatService } from "@/services/chat";
 import TypingIndicator from "@/components/chat/TypingIndicator";
 import ChatMessages from "@/components/chat/ChatMessages";
 import ChatInput from "@/components/chat/ChatInput";
+import { useCourseStore } from "@/store/courseStore";
 
 const ChatBot = () => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [isBotTyping, setIsBotTyping] = useState(false);
     const [error, setError] = useState("");
+    const { selectedCourse } = useCourseStore();
+
+    /* TODO: Revisit and enhance chats */
 
     const onSubmit = async (prompt: ChatFormData) => {
         setMessages((prev) => [
@@ -20,13 +24,9 @@ const ChatBot = () => {
         setError("");
 
         try {
-            // TODO: Find a way to get or pass or use course_id to this component dynamically. UPDATE COMING SOON
-            /*
-            HOWTO: To test this component in this current state, you would first have to create a course and then use the course_id here as can be seen below   
-             */
             const message = {
                 ...prompt,
-                course_id: "d9c24596-0103-4475-97bc-d55c858f6f07",
+                course_id: selectedCourse?.id,
             };
 
             const res = await chatService(message);
@@ -38,10 +38,9 @@ const ChatBot = () => {
                 ...prev,
                 { content: res.response, role: "bot" },
             ]);
-        } catch (error) {
+        } catch (error: any) {
             // TODO: In future, we log these errors in a service like Sentry - Telemetry
-            console.error("Chat error:", error);
-            setError("Something went wrong, try again!");
+            setError(error.message);
         } finally {
             setIsBotTyping(false);
         }
