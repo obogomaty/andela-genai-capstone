@@ -10,7 +10,19 @@ import SelectField from "@/components/forms/SelectField";
 import TextareaField from "@/components/forms/TextareaField";
 import { EDUCATIONAL_LEVELS } from "@/lib/constants";
 
-const CreateCourseForm = ({ onSuccess }: { onSuccess?: () => void }) => {
+export type CreateCourseFormProps = {
+    initialData?: CourseFormData;
+    onSuccess?: () => void;
+    onCancel?: () => void;
+    onSubmit?: (data: CourseFormData) => Promise<void>;
+};
+
+const CreateCourseForm = ({
+    initialData,
+    onSuccess,
+    onCancel,
+    onSubmit,
+}: CreateCourseFormProps) => {
     const router = useRouter();
     const { user } = useAuth();
 
@@ -21,7 +33,7 @@ const CreateCourseForm = ({ onSuccess }: { onSuccess?: () => void }) => {
         control,
         formState: { errors, isSubmitting },
     } = useForm<CourseFormData>({
-        defaultValues: {
+        defaultValues: initialData || {
             name: "",
             educational_level: "",
             description: "",
@@ -30,24 +42,32 @@ const CreateCourseForm = ({ onSuccess }: { onSuccess?: () => void }) => {
         mode: "onBlur",
     });
 
-    const onSubmit = async (data: CourseFormData) => {
+    const handleFormSubmit = async (data: CourseFormData) => {
         try {
             const payload = { ...data, user_id: user?.id || "1" };
-            const res = await courseService.createCourse(payload);
 
-            toast.success("Course created successfully!");
+            if (onSubmit) {
+                await onSubmit(payload);
+                toast.success("Course updated successfully!");
+            } else {
+                const res = await courseService.createCourse(payload);
+                toast.success("Course created successfully!");
+                router.push(`/courses/${res.id}`);
+            }
+
             reset();
             onSuccess?.();
-            router.push(`/courses/${res.id}`);
         } catch (error) {
-            console.log(error);
-            // handleAPIError(error);
+            console.error(error);
         }
     };
 
     return (
         <div className="space-y-4">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <form
+                onSubmit={handleSubmit(handleFormSubmit)}
+                className="space-y-4"
+            >
                 <InputField
                     name="name"
                     label="Course Name"
@@ -80,13 +100,27 @@ const CreateCourseForm = ({ onSuccess }: { onSuccess?: () => void }) => {
                     placeholder="Enter course description"
                 />
 
-                <Button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full"
-                >
-                    {isSubmitting ? "Creating Course..." : "Create Course"}
-                </Button>
+                <div className="flex justify-end gap-2">
+                    {onCancel && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onCancel}
+                            disabled={isSubmitting}
+                        >
+                            Cancel
+                        </Button>
+                    )}
+                    <Button type="submit" disabled={isSubmitting}>
+                        {isSubmitting
+                            ? onSubmit
+                                ? "Updating..."
+                                : "Creating..."
+                            : onSubmit
+                              ? "Update Course"
+                              : "Create Course"}
+                    </Button>
+                </div>
             </form>
         </div>
     );

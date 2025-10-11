@@ -35,6 +35,17 @@ const CourseCard = ({
     onDelete,
     onClick,
 }: CourseCardProps) => {
+    const handleActionClick = (e: React.MouseEvent, action?: () => void) => {
+        e.stopPropagation();
+        action?.();
+    };
+
+    const truncateText = (text: string, maxLength: number) => {
+        return text.length > maxLength
+            ? text.slice(0, maxLength) + "..."
+            : text;
+    };
+
     return (
         <Card
             onClick={onClick}
@@ -47,23 +58,27 @@ const CourseCard = ({
 
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <button className="text-gray-500 hover:text-gray-700">
+                        <button
+                            className="text-gray-500 hover:text-gray-700"
+                            onClick={(e) => e.stopPropagation()} // ✅ prevent dropdown trigger from opening card
+                        >
                             <MoreVertical className="w-5 h-5" />
                         </button>
                     </DropdownMenuTrigger>
+
                     <DropdownMenuContent
                         align="end"
                         className="w-48 rounded-xl shadow-lg"
                     >
                         <DropdownMenuItem
-                            onClick={onEdit}
+                            onClick={(e) => handleActionClick(e, onEdit)}
                             className="flex items-center gap-2 text-gray-700 hover:text-gray-900 cursor-pointer"
                         >
                             <Pencil className="w-4 h-4 text-purple-700" />
                             <span>Edit Course</span>
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                            onClick={onDelete}
+                            onClick={(e) => handleActionClick(e, onDelete)}
                             className="flex items-center gap-2 text-red-600 hover:text-red-700 cursor-pointer"
                         >
                             <Trash2 className="w-4 h-4" />
@@ -78,17 +93,17 @@ const CourseCard = ({
                     {name}
                 </h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {description}
+                    {truncateText(description, 80)}
                 </p>
 
-                <div className="flex items-center gap-4 mt-2 text-sm text-gray-500 dark:text-gray-400">
+                {/* <div className="flex items-center gap-4 mt-2 text-sm text-gray-500 dark:text-gray-400">
                     <span className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" /> {educational_level}
                     </span>
                     <span className="flex items-center gap-1">
                         <Lock className="w-4 h-4" />
                     </span>
-                </div>
+                </div> */}
             </CardContent>
         </Card>
     );
