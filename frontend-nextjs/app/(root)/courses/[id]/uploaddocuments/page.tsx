@@ -7,8 +7,7 @@ import { Upload, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useParams } from "next/navigation";
 import { courseService } from "@/services/course";
-
-/* TODO: I am currently not enforcing the size and type of file */
+import { getAppConfigFromLocalStorage } from "@/utils/localStorage";
 
 const FileUpload = () => {
     const { id } = useParams<{ id: string }>();
@@ -19,11 +18,48 @@ const FileUpload = () => {
 
     const handleFiles = (newFiles: FileList | null) => {
         if (!newFiles) return;
-        const uniqueNewFiles = Array.from(newFiles).filter(
-            (file) =>
+
+        const config = getAppConfigFromLocalStorage();
+        const uploadRules = config?.upload;
+
+        if (!uploadRules) {
+            toast.error("Upload configuration not found.");
+            return;
+        }
+
+        console.log({ config, uploadRules });
+
+        const allowedExtensions = uploadRules.allowed_files || [];
+        const maxSize = uploadRules.max_size_bytes || 5 * 1024 * 1024;
+
+        const validFiles: File[] = [];
+        const rejectedFiles: string[] = [];
+
+        Array.from(newFiles).forEach((file) => {
+            const extension = "." + file.name.split(".").pop()?.toLowerCase();
+
+            if (!allowedExtensions.includes(extension)) {
+                rejectedFiles.push(`${file.name} (Invalid type: ${extension})`);
+            } else if (file.size > maxSize) {
+                const sizeMB = (maxSize / (1024 * 1024)).toFixed(1);
+                rejectedFiles.push(`${file.name} (Too large > ${sizeMB} MB)`);
+            } else if (
                 !files.some((f) => f.name === file.name && f.size === file.size)
-        );
-        setFiles((prev) => [...prev, ...uniqueNewFiles]);
+            ) {
+                validFiles.push(file);
+            }
+        });
+
+        if (rejectedFiles.length > 0) {
+            toast.error(
+                `Some files were rejected:\n${rejectedFiles.join("\n")}`,
+                { duration: 6000 }
+            );
+        }
+
+        if (validFiles.length > 0) {
+            setFiles((prev) => [...prev, ...validFiles]);
+        }
     };
 
     const handleDrop = useCallback(
