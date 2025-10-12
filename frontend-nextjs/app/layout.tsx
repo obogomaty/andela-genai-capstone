@@ -15,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "Study Notes AI",
+    title: "StudyNotes AI",
     description:
-        "The Study Notes AI platform is designed to help students who struggle to find meaningful and accurate answers to their questions.",
+        "The StudyNotes AI platform is designed to help students who struggle to find meaningful and accurate answers to their questions.",
 };
 
 export default function RootLayout({

@@ -48,7 +48,7 @@ export function LoginForm() {
         <form className="p-6 md:p-8" action={formAction}>
             <div className="flex flex-col gap-6 my-20">
                 <div className="flex flex-col items-center text-center">
-                    <h1 className="text-2xl font-bold">STUDY NOTES AI</h1>
+                    <h1 className="text-2xl font-bold">STUDYNOTES AI</h1>
                     <p className="text-muted-foreground text-balance">
                         See how students raise their grades
                     </p>
