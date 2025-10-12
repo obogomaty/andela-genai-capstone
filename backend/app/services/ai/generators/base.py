@@ -14,7 +14,7 @@ from loguru import logger
 from app.config import AppSettings
 from app.models import LearningActivity as LearningActivityModel
 from app.repositories import CourseRepository, AITokenTrackerRepository, LearningActivityRepository
-from app.services import DocumentService
+from app.services import DocumentService, SubscriptionService
 from app.services.ai.utils import TokenUsageCallback, TokenUsageTrackerMixin
 from app.database import async_session
 from app.enums import LearningActivityType
@@ -38,12 +38,14 @@ class BaseGenerator(Generic[T], TokenUsageTrackerMixin, ABC):
         chat_model: BaseChatModel,
         course_repo: CourseRepository,
         document_service: DocumentService,
+        subscription_service: SubscriptionService,
         token_tracker_repo: AITokenTrackerRepository,
     ):
         self.settings = settings
         self.course_repo = course_repo
         self.token_tracker_repo = token_tracker_repo
         self.document_service = document_service
+        self.subscription_service = subscription_service
         self.llm = chat_model
 
     @abstractmethod
@@ -80,7 +82,7 @@ class BaseGenerator(Generic[T], TokenUsageTrackerMixin, ABC):
         logger.info(
             f"Generating {self.get_session_name()} for course {input.course_id} for user {input.user_id}"
         )
-
+        _ = await self.subscription_service.validate_tokens_quota(input.user)
         _ = await self._validate_course_access(input.course_id, input.user_id)
 
         model_name = self._extract_model_name()
@@ -150,6 +152,9 @@ class BaseGenerator(Generic[T], TokenUsageTrackerMixin, ABC):
                 model=model_name,
                 input_tokens=token_usage.input_tokens,
                 output_tokens=token_usage.output_tokens,
+            )
+            await self.subscription_service.update_tokens_used(
+                input.user_id, token_usage.compute_total_tokens()
             )
 
         # Record metrics

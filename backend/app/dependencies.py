@@ -28,6 +28,7 @@ from app.services import (
     KeyValStoreService,
     LearningActivityService,
     ChatThreadService,
+    SubscriptionService,
 )
 from app.services.adaptive_schedulers import create_scheduler
 from app.services.ai.chat.service import ChatService
@@ -62,6 +63,9 @@ def get_vector_store(settings: AppSettingsDep) -> VectorStore:
 
 def get_cache_provider(settings: Annotated[AppSettings, Depends(get_settings)]) -> CacheService:
     return create_cache_service(settings)
+
+
+CacheProviderDep: TypeAlias = Annotated[CacheService, Depends(get_cache_provider)]
 
 
 def get_user_repository(
@@ -126,6 +130,11 @@ def get_ai_token_tracker_repository(
     return AITokenTrackerRepository(db)
 
 
+AITokenTrackerRepositoryDep: TypeAlias = Annotated[
+    AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
+]
+
+
 def get_auth_service(
     settings: Annotated[AppSettings, Depends(get_settings)],
     user_repository: Annotated[UserRepository, Depends(get_user_repository)],
@@ -184,6 +193,23 @@ LearningActivityServiceDep: TypeAlias = Annotated[
 ]
 
 
+def get_subscription_service(
+    settings: Annotated[AppSettings, Depends(get_settings)],
+    cache: CacheProviderDep,
+    token_tracker_repo: AITokenTrackerRepositoryDep,
+) -> SubscriptionService:
+    return SubscriptionService(
+        settings=settings,
+        cache=cache,
+        token_tracker_repo=token_tracker_repo,
+    )
+
+
+SubscriptionServiceDep: TypeAlias = Annotated[
+    SubscriptionService, Depends(get_subscription_service)
+]
+
+
 def get_health_service(
     settings: Annotated[AppSettings, Depends(get_settings)],
     db: Annotated[AsyncSession, Depends(get_session)],
@@ -210,6 +236,7 @@ def get_chat_service(
     chat_thread_repo: Annotated[ChatThreadRepository, Depends(get_chat_thread_repository)],
     learning_activity_repo: LearningActivityRepoDep,
     document_service: Annotated[DocumentService, Depends(get_document_service)],
+    subscription_service: Annotated[SubscriptionService, Depends(get_subscription_service)],
     chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
     token_tracker_repo: Annotated[
         AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
@@ -227,6 +254,7 @@ def get_chat_service(
         chat_thread_repo=chat_thread_repo,
         learning_activity_repo=learning_activity_repo,
         document_service=document_service,
+        subscription_service=subscription_service,
         token_tracker_repo=token_tracker_repo,
         prompt_injection_firewall=prompt_injection_firewall,
         kv_store=kv_store,
@@ -248,6 +276,7 @@ def get_flashcard_generator(
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
     chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
     document_service: Annotated[DocumentService, Depends(get_document_service)],
+    subscription_service: SubscriptionServiceDep,
     token_tracker_repo: Annotated[
         AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
     ],
@@ -257,6 +286,7 @@ def get_flashcard_generator(
         chat_model=chat_model,
         course_repo=course_repo,
         document_service=document_service,
+        subscription_service=subscription_service,
         token_tracker_repo=token_tracker_repo,
     )
 
@@ -266,6 +296,7 @@ def get_mcq_generator(
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
     chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
     document_service: Annotated[DocumentService, Depends(get_document_service)],
+    subscription_service: SubscriptionServiceDep,
     token_tracker_repo: Annotated[
         AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
     ],
@@ -275,6 +306,7 @@ def get_mcq_generator(
         chat_model=chat_model,
         course_repo=course_repo,
         document_service=document_service,
+        subscription_service=subscription_service,
         token_tracker_repo=token_tracker_repo,
     )
 
@@ -284,6 +316,7 @@ def get_fill_in_the_blank_generator(
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
     chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
     document_service: Annotated[DocumentService, Depends(get_document_service)],
+    subscription_service: SubscriptionServiceDep,
     token_tracker_repo: Annotated[
         AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
     ],
@@ -293,6 +326,7 @@ def get_fill_in_the_blank_generator(
         chat_model=chat_model,
         course_repo=course_repo,
         document_service=document_service,
+        subscription_service=subscription_service,
         token_tracker_repo=token_tracker_repo,
     )
 
@@ -302,6 +336,7 @@ def get_true_false_generator(
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
     chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
     document_service: Annotated[DocumentService, Depends(get_document_service)],
+    subscription_service: SubscriptionServiceDep,
     token_tracker_repo: Annotated[
         AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
     ],
@@ -311,6 +346,7 @@ def get_true_false_generator(
         chat_model=chat_model,
         course_repo=course_repo,
         document_service=document_service,
+        subscription_service=subscription_service,
         token_tracker_repo=token_tracker_repo,
     )
 

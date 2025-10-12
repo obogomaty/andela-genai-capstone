@@ -12,6 +12,7 @@ from app.schemas.types import UUID_Query_Param
 from app.utils.rate_limiting import conditional_limiter
 from app.enums import LearningActivityType
 from app.schemas.learning import Flashcard
+from app.exceptions import TokensQuotaExceeded
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -33,6 +34,7 @@ async def chat(
     chat_service: Annotated[ChatService, Depends(get_chat_service)],
 ):
     try:
+        data.user = current_user
         thread_id, response = await chat_service.chat(
             user_id=current_user.id,
             course_id=course_id,
@@ -55,6 +57,8 @@ async def chat(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except TokensQuotaExceeded as e:
+        raise HTTPException(status_code=429, detail=str(e))
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

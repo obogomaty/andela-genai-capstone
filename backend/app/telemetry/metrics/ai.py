@@ -4,7 +4,7 @@ from .base import get_meter
 
 tokens_used_counter: Counter | None = None
 request_latency_histogram: Histogram | None = None
-quota_exhaustion_counter: Counter | None = None
+quota_exceeded_counter: Counter | None = None
 ai_error_counter: Counter | None = None
 ai_tool_usage_counter: Counter | None = None
 
@@ -13,7 +13,7 @@ def init_ai_metrics():
     global \
         tokens_used_counter, \
         request_latency_histogram, \
-        quota_exhaustion_counter, \
+        quota_exceeded_counter, \
         ai_error_counter, \
         ai_tool_usage_counter
 
@@ -31,8 +31,9 @@ def init_ai_metrics():
         description="AI request latency",
     )
 
-    quota_exhaustion_counter = _meter.create_counter(
-        name="ai.quota.exhaustion",
+    quota_exceeded_counter = _meter.create_counter(
+        name="ai.quota.exceeded",
+        unit="{event}",
         description="Count of quota exceeded events",
     )
 
@@ -70,9 +71,9 @@ def record_ai_request(
         request_latency_histogram.record(duration_ms, {"model": model, "user_plan": user_plan})
 
 
-def record_quota_exhaustion(user_plan: str):
-    if quota_exhaustion_counter is not None:
-        quota_exhaustion_counter.add(1, {"user_tier": user_plan})
+def record_quota_exceeded(user_plan: str):
+    if quota_exceeded_counter is not None:
+        quota_exceeded_counter.add(1, {"user_plan": user_plan})
 
 
 def record_ai_error(error_type: str, model: str = "unknown"):

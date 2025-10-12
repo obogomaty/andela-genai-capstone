@@ -20,6 +20,10 @@ class DocumentNotFoundException(AppException):
     pass
 
 
+class TokensQuotaExceeded(AppException):
+    pass
+
+
 async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
     """Handler for FastAPI HTTP exceptions"""
     # logger.error(f"HTTP exception: {exc}. Traceback: {traceback.format_exc()}")

@@ -6,6 +6,7 @@ from pydantic.json_schema import SkipJsonSchema
 from loguru import logger
 
 from app.utils import generate_uuid
+from app.models import User
 
 
 class Difficulty(StrEnum):
@@ -145,6 +146,7 @@ class TrueFalseQuestionList(BaseModel):
 
 
 class GenerationInput(BaseModel):
+    user: User
     user_id: str = Field(..., description="The ID of the user")
     course_id: str = Field(..., description="The ID of the course")
     document_ids: list[str] = Field(..., description="The IDs of the documents")

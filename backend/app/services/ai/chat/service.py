@@ -30,7 +30,7 @@ from app.repositories import (
     ChatThreadRepository,
     LearningActivityRepository,
 )
-from app.services import DocumentService
+from app.services import DocumentService, SubscriptionService
 from app.services.ai.common import get_vector_store
 from app.services.ai.chat.tools import create_study_notes_inventory_tool
 from app.services.ai.utils import TokenUsageCallback, TokenUsageTrackerMixin
@@ -63,6 +63,7 @@ class ChatService(TokenUsageTrackerMixin):
         token_tracker_repo: AITokenTrackerRepository,
         prompt_injection_firewall: PromptInjectionFirewall,
         kv_store: BaseStore[str, bytes],
+        subscription_service: SubscriptionService,
     ):
         self.settings = settings
         self.course_repo = course_repo
@@ -75,6 +76,7 @@ class ChatService(TokenUsageTrackerMixin):
         self.vector_store = get_vector_store(settings)
         self.prompt_injection_firewall = prompt_injection_firewall
         self.kv_store = kv_store
+        self.subscription_service = subscription_service
 
     async def chat(
         self,
@@ -85,6 +87,7 @@ class ChatService(TokenUsageTrackerMixin):
         background_tasks: BackgroundTasks,
     ) -> tuple[str, str]:
         """Chat with course documents using RAG"""
+        await self.subscription_service.validate_tokens_quota(request._user)
         # Verify course ownership
         course = await self.course_repo.get_by_id_and_user(course_id, user_id)
         if not course:
@@ -132,6 +135,9 @@ class ChatService(TokenUsageTrackerMixin):
                 model=model_name,
                 input_tokens=token_usage.input_tokens,
                 output_tokens=token_usage.output_tokens,
+            )
+            await self.subscription_service.update_tokens_used(
+                request.user.id, token_usage.compute_total_tokens()
             )
         duration_ms = (time() - start_time) * 1000
 

@@ -27,7 +27,7 @@ from app.dependencies import (
 )
 from app.services import CourseService, DocumentService
 from app.enums import DocumentStatus, LearningActivityType
-from app.exceptions import FileValidationException
+from app.exceptions import FileValidationException, TokensQuotaExceeded
 from app.schemas.learning import GenerationInput
 from app.schemas.types import UUID_Path_Param
 from app.schemas.pagination import PaginatedResponse, PaginationParamsDep, CursorPaginatedResponse
@@ -223,21 +223,27 @@ async def generate(
     }
 
     input = GenerationInput(
+        user=current_user,
         user_id=current_user.id,
         course_id=id,
         document_ids=data.document_ids,
         num_items=data.num_items,
     )
-    generator = generators.get(data.type, None)
-    if generator is None:
-        raise HTTPException(status_code=400, detail="Invalid learning activity type")
+    try:
+        generator = generators.get(data.type, None)
+        if generator is None:
+            raise HTTPException(status_code=400, detail="Invalid learning activity type")
 
-    items = await generator.generate(
-        input=input,
-        background_tasks=background_tasks,
-    )
+        items = await generator.generate(
+            input=input,
+            background_tasks=background_tasks,
+        )
 
-    return items
+        return items
+    except TokensQuotaExceeded as e:
+        raise HTTPException(status_code=429, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get(

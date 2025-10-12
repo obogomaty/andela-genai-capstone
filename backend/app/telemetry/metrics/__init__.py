@@ -1,7 +1,7 @@
 from .ai import (
     init_ai_metrics,
     record_ai_request,
-    record_quota_exhaustion,
+    record_quota_exceeded,
     record_ai_error,
 )
 from .document_indexing import (
@@ -20,7 +20,7 @@ def init_metrics():
 __all__ = [
     # AI metrics
     "record_ai_request",
-    "record_quota_exhaustion",
+    "record_quota_exceeded",
     "record_ai_error",
     # Document indexing metrics
     "record_document_indexing_start",

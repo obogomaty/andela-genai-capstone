@@ -1,6 +1,7 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, PrivateAttr
 
 from app.enums import ChatPersona
+from app.models import User
 
 
 class ChatRequest(BaseModel):
@@ -13,6 +14,15 @@ class ChatRequest(BaseModel):
     persona: ChatPersona = Field(
         default=ChatPersona.Encouraging, description="The teaching persona to use."
     )
+    _user: User = PrivateAttr()
+
+    @property
+    def user(self) -> User:
+        return self._user
+
+    @user.setter
+    def user(self, user: User):
+        self._user = user
 
 
 class ChatResponse(BaseModel):
