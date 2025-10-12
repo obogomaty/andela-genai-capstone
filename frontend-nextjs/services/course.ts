@@ -36,4 +36,18 @@ export const courseService = {
         const api = createAuthorizedClient();
         return api.delete<{ success: boolean }>(`/v1/courses/${id}`);
     },
+
+    uploadCourseDocuments: async (id: string, files: File[]) => {
+        const api = createAuthorizedClient();
+
+        const formData = new FormData();
+        files.forEach((file) => {
+            formData.append("file", file);
+        });
+
+        return api.postFormData<{ success: boolean }>(
+            `/v1/courses/${id}/upload`,
+            formData
+        );
+    },
 };

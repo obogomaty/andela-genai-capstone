@@ -93,5 +93,22 @@ export function createAPIClient(baseURL: string, token?: string) {
 
         delete: <T>(endpoint: string) =>
             safeFetch<T>(`${baseURL}${endpoint}`, { method: "DELETE", token }),
+
+        postFormData: async <T>(endpoint: string, formData: FormData) => {
+            const res = await fetch(`${baseURL}${endpoint}`, {
+                method: "POST",
+                headers: {
+                    Authorization: token ? `Bearer ${token}` : "",
+                },
+                body: formData, 
+            });
+
+            if (!res.ok) {
+                const error = await res.text();
+                throw new Error(error || "Upload failed");
+            }
+
+            return (await res.json()) as T;
+        },
     };
 }

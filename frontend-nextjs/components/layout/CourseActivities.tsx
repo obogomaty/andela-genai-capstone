@@ -5,6 +5,7 @@ import {
     LayoutDashboard,
     MessageSquareText,
     ShieldQuestionMark,
+    Upload,
     WalletCards,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
@@ -43,6 +44,7 @@ const CourseActivities = () => {
                 <Separator className="my-2 h-px" />
                 {/* TODO: Use a pure component here to hold the selected course */}
                 <p>{courseName}</p>
+                {/* TODO: put this in an array map through */}
                 <SidebarMenuItem>
                     <SidebarMenuButton asChild>
                         <Link href={`/courses/${courseId}/chat`}>
@@ -60,6 +62,12 @@ const CourseActivities = () => {
                         <Link href={`/courses/${courseId}/mcqs`}>
                             <ShieldQuestionMark />
                             <span>{"MCQs"}</span>
+                        </Link>
+                    </SidebarMenuButton>
+                    <SidebarMenuButton asChild>
+                        <Link href={`/courses/${courseId}/uploaddocuments`}>
+                            <Upload />
+                            <span>{"Upload Documents"}</span>
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>

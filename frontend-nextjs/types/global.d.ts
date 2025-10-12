@@ -4,7 +4,6 @@ declare global {
         name: string;
         educational_level: string;
         description?: string;
-        user_id?: string;
         onSuccess?: () => void;
         onSubmit?: () => void;
     };

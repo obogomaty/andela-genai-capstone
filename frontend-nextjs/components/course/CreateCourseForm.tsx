@@ -1,9 +1,7 @@
-import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 
 import { courseService } from "@/services/course";
-import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import InputField from "@/components/forms/InputField";
 import SelectField from "@/components/forms/SelectField";
@@ -24,7 +22,6 @@ const CreateCourseForm = ({
     onSubmit,
 }: CreateCourseFormProps) => {
     const router = useRouter();
-    const { user } = useAuth();
 
     const {
         register,
@@ -37,21 +34,22 @@ const CreateCourseForm = ({
             name: "",
             educational_level: "",
             description: "",
-            user_id: "",
         },
         mode: "onBlur",
     });
 
     const handleFormSubmit = async (data: CourseFormData) => {
         try {
-            const payload = { ...data, user_id: user?.id || "1" };
+            const payload = {
+                name: data.name || "",
+                educational_level: data.educational_level || "",
+                description: data.description || "",
+            };
 
             if (onSubmit) {
                 await onSubmit(payload);
-                toast.success("Course updated successfully!");
             } else {
                 const res = await courseService.createCourse(payload);
-                toast.success("Course created successfully!");
                 router.push(`/courses/${res.id}`);
             }
 
