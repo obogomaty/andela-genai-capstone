@@ -127,6 +127,7 @@ declare global {
         message?: string;
         status?: number;
     };
+
 }
 
 export {};
