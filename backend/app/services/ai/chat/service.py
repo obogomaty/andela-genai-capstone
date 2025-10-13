@@ -38,6 +38,7 @@ from app.services.ai.prompt_injection_firewall import PromptInjectionFirewall
 from app.services.ai.exceptions import PromptInjectionException
 from app.utils import generate_uuid
 from app.services.ai.search import BM25Retriever, HybridParentRetriever
+from app.services.moderation import ContentModerationService
 from app.schemas.chat import ChatRequest
 
 from .prompts import get_system_prompt
@@ -60,6 +61,7 @@ class ChatService(TokenUsageTrackerMixin):
         chat_thread_repo: ChatThreadRepository,
         learning_activity_repo: LearningActivityRepository,
         document_service: DocumentService,
+        moderation_service: ContentModerationService,
         token_tracker_repo: AITokenTrackerRepository,
         prompt_injection_firewall: PromptInjectionFirewall,
         kv_store: BaseStore[str, bytes],
@@ -71,6 +73,7 @@ class ChatService(TokenUsageTrackerMixin):
         self.thread_repo = chat_thread_repo
         self.learning_activity_repo = learning_activity_repo
         self.document_service = document_service
+        self.moderation_service = moderation_service
         self.token_tracker_repo = token_tracker_repo
         self.llm = chat_model
         self.vector_store = get_vector_store(settings)
@@ -95,6 +98,12 @@ class ChatService(TokenUsageTrackerMixin):
 
         processed_message = self.sanitize_input(user_id, course_id, request.message)
         thread_id = await self.get_thread_id(user_id, course_id, request)
+        if not await self.moderation_service.moderate_content(processed_message, user_id):
+            return (
+                thread_id,
+                "Sorry, your question has been flagged. However, I can help you with your studies.",
+            )
+
         prompt = self.build_prompt(user_id, course, request.persona)
         tools = await self.build_tools(course_id)
 

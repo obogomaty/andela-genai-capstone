@@ -45,6 +45,7 @@ from app.services.ai.common import (
 )
 from app.services.ai import PromptInjectionFirewall
 from app.services.cache import CacheService, create_cache_service
+from app.services.moderation import ContentModerationService
 from app.database import get_session
 
 from langchain_core.vectorstores import VectorStore
@@ -229,6 +230,15 @@ def get_prompt_injection_firewall(
     return PromptInjectionFirewall(settings)
 
 
+def get_moderation_service(settings: AppSettingsDep) -> ContentModerationService:
+    return ContentModerationService(settings)
+
+
+ModerationServiceDep: TypeAlias = Annotated[
+    ContentModerationService, Depends(get_moderation_service)
+]
+
+
 def get_chat_service(
     settings: Annotated[AppSettings, Depends(get_settings)],
     course_repo: Annotated[CourseRepository, Depends(get_course_repository)],
@@ -237,6 +247,7 @@ def get_chat_service(
     learning_activity_repo: LearningActivityRepoDep,
     document_service: Annotated[DocumentService, Depends(get_document_service)],
     subscription_service: Annotated[SubscriptionService, Depends(get_subscription_service)],
+    moderation_service: ModerationServiceDep,
     chat_model: Annotated[BaseChatModel, Depends(get_chat_model)],
     token_tracker_repo: Annotated[
         AITokenTrackerRepository, Depends(get_ai_token_tracker_repository)
@@ -255,6 +266,7 @@ def get_chat_service(
         learning_activity_repo=learning_activity_repo,
         document_service=document_service,
         subscription_service=subscription_service,
+        moderation_service=moderation_service,
         token_tracker_repo=token_tracker_repo,
         prompt_injection_firewall=prompt_injection_firewall,
         kv_store=kv_store,

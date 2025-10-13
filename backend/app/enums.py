@@ -23,6 +23,12 @@ class LLMProvider(StrEnum):
     GOOGLE = "google"
 
 
+class ModerationGuard(StrEnum):
+    NONE = "none"
+    LLAMA_GUARD = "llama-guard"
+    OPENAI = "openai"
+
+
 class LLMPromptInjectionDefence(StrEnum):
     NONE = "none"
     BASIC = "basic"

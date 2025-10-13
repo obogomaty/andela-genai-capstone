@@ -21,6 +21,7 @@ from .upload import UploadSettings
 from .cors import CORSSettings
 from .cache import CacheSettings
 from .subscription import SubscriptionSettings
+from .moderation import ModerationSettings
 
 
 class AppSettings(BaseSettings):
@@ -56,6 +57,7 @@ class AppSettings(BaseSettings):
     subscription: Annotated[
         SubscriptionSettings, Field(default_factory=lambda: SubscriptionSettings())
     ]
+    moderation: Annotated[ModerationSettings, Field(default_factory=lambda: ModerationSettings())]
 
     DATABASE_URL: Annotated[str, Field(default="sqlite+aiosqlite:///../data/db.sqlite3")]
     DATABASE_DEBUG: Annotated[bool, Field(default=False)]
