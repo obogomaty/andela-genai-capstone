@@ -14,7 +14,7 @@ settings = get_settings()
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr
+    email: Annotated[EmailStr, Field("learner@studynotes.ai")]
 
 
 class LoginResponse(BaseModel):

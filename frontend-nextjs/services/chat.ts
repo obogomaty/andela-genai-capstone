@@ -9,7 +9,7 @@ import {
 const BASE_URL = getAPIURL();
 
 export async function chatService(prompt: ChatFormData): Promise<ChatResponse|undefined> {
-    const url = new URL(`/v1/chat?course_id=${prompt.course_id}`, BASE_URL);
+    const url = `${BASE_URL}/v1/chat?course_id=${prompt.course_id}`;
 
     const token = getTokenFromLocalStorage();
 
@@ -25,7 +25,7 @@ export async function chatService(prompt: ChatFormData): Promise<ChatResponse|un
     };
 
     try {
-        const response = await fetchAPI(url.href, options);
+        const response = await fetchAPI(url, options);
 
         if (response?.status === 401 || response?.status === 403) {
             clearLocalStorage(LOCAL_STORAGE_TOKEN);

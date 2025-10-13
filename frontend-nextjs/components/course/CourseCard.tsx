@@ -9,8 +9,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
     MoreVertical,
-    Lock,
-    Calendar,
     FileText,
     Pencil,
     Trash2,
@@ -30,7 +28,6 @@ export interface CourseCardProps {
 const CourseCard = ({
     name,
     description = "No description available",
-    educational_level,
     onEdit,
     onDelete,
     onClick,

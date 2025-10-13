@@ -2,6 +2,8 @@ import { redirectToLogin } from "@/utils/auth";
 import { safeFetch } from "./safeFetch";
 import { toast } from "sonner";
 
+import { normalizeURL } from "@/utils/url";
+
 type NextFetchRequestConfig = {
     revalidate?: number | false;
     tags?: string[];
@@ -30,6 +32,7 @@ export async function fetchAPI<T>(
     options: FetchAPIOptions
 ): Promise<T> {
     const { method, token, body, next } = options;
+    url = normalizeURL(url);
 
     const requestConfig: RequestInit & { next?: NextFetchRequestConfig } = {
         method,
@@ -100,7 +103,7 @@ export function createAPIClient(baseURL: string, token?: string) {
                 headers: {
                     Authorization: token ? `Bearer ${token}` : "",
                 },
-                body: formData, 
+                body: formData,
             });
 
             if (!res.ok) {

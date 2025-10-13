@@ -264,7 +264,7 @@ export default function FillInTheBlank({
 
                      {question.hint && !showHint && (
                         <p className="text-center text-sm text-gray-500">
-                           Stuck? Click "Show Hint" above for help.
+                           Stuck? Click &quot;Show Hint&quot; above for help.
                         </p>
                      )}
                   </div>

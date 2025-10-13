@@ -1,3 +1,6 @@
 export function getAPIURL() {
-    return process.env.BE_API_URL ?? "http://localhost:8000";
+   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
+   console.log(`API Base URL: ${apiUrl}`);
+
+   return apiUrl;
 }

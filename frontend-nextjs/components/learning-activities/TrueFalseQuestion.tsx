@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
    Card,
@@ -13,7 +13,6 @@ import { Badge } from '@/components/ui/badge';
 import {
    CheckCircle,
    XCircle,
-   Clock,
    Brain,
    ThumbsUp,
    ThumbsDown,

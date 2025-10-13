@@ -17,6 +17,16 @@ const nextConfig: NextConfig = {
             },
         ];
     },
+    experimental: {
+        serverActions: {
+          allowedOrigins: [
+            'localhost:3000',
+            'localhost:9000',
+            '*.github.dev',
+            '100.26.183.239'
+          ]
+        },
+    },
     typescript: {
         ignoreBuildErrors: true,
     },

@@ -1,13 +1,14 @@
 import { createAPIClient, fetchAPI, FetchAPIOptions } from "@/utils/fetch-api";
 import { getAPIURL } from "@/utils/get-api-url";
 import { setTokenToLocalStorage } from "@/utils/localStorage";
+import { normalizeURL } from "@/utils/url";
 
 const BASE_URL = getAPIURL();
 
 // TODO: Refactor to remove duplicate codes
 
 export async function loginService(email: string) {
-    const url = new URL("/v1/auth/login", BASE_URL);
+    const url = normalizeURL(`${BASE_URL}/v1/auth/login`);
 
     try {
         const response = await fetch(url, {
@@ -32,14 +33,14 @@ export async function loginService(email: string) {
 }
 
 export async function verifyService(token: string) {
-    const url = new URL("/v1/auth/verify", BASE_URL);
+    const url = normalizeURL(`${BASE_URL}/v1/auth/verify`);
 
     const options: FetchAPIOptions = {
         method: "POST",
         body: { token },
     };
 
-    return await fetchAPI<VerificationResponse>(url.href, options);
+    return await fetchAPI<VerificationResponse>(url, options);
 }
 
 export const authService = {

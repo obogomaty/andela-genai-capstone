@@ -19,8 +19,9 @@ from . import health, config, metrics
 
 
 def register_routes(app: FastAPI, settings: AppSettings):
-    v1 = APIRouter(prefix=f"{settings.API_PREFIX}/v1")
-    unversioned = APIRouter()
+    prefix = settings.API_PREFIX
+    v1 = APIRouter(prefix=f"{prefix}/v1")
+    unversioned = APIRouter(prefix=f"{prefix}")
 
     v1.include_router(auth.router)
     v1.include_router(users.router)
@@ -41,4 +42,4 @@ def register_routes(app: FastAPI, settings: AppSettings):
     app.include_router(v1)
     app.include_router(unversioned)
 
-    app.mount("/metrics/", make_asgi_app())
+    app.mount(f"{prefix}/metrics/", make_asgi_app())
